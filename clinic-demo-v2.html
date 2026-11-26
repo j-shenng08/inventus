@@ -1,0 +1,1524 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aurelia Clinic Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600&family=Young+Serif&display=swap">
+<style>
+/* Layout: calm, phone-first clinic site on pale bands. Light theme only, by choice: clinics want a bright, clean room.
+   Colours: one cool teal-blue hue family plus a blush, checked against WCAG contrast.
+   Breakpoints: phone (default), tablet 600px, laptop 821px, large screen 1200px. */
+:root {
+  color-scheme: light;
+  --bg: #f6fbfd;
+  --surface: #ffffff;
+  --band: #eaf5f8;
+  --ink: #142d36;
+  --muted: #425d66;
+  --line: #d6e2e5;
+  --edge: #6f8c94;
+  --accent: #00758f;
+  --accent-deep: #005971;
+  --tint-teal: #daf6fa;
+  --tint-mint: #daf8ec;
+  --tint-blush: #ffe8e0;
+  --good: #1e7546;
+  --warn: #845a0f;
+  --bad: #b33830;
+  --star: #b4730a;
+  --font-display: "Young Serif", "Noto Serif SC", Georgia, serif;
+  --font-body: "Figtree", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  --bar: 76px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+[id] { scroll-margin-top: 84px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; overflow-x: hidden; }
+html:lang(zh-Hans) body { line-height: 1.7; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 400; line-height: 1.14; margin: 0; text-wrap: balance; }
+html:lang(zh-Hans) h1, html:lang(zh-Hans) h2, html:lang(zh-Hans) h3 { font-weight: 600; line-height: 1.3; }
+p { margin: 0; }
+a { color: var(--accent-deep); }
+img, iframe { max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 1140px; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 22px; border-radius: 12px; border: 1.5px solid var(--accent); background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; text-decoration: none; text-align: center; }
+.btn:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
+.btn.line { background: var(--surface); color: var(--accent-deep); border-color: var(--edge); }
+.btn.line:hover { background: var(--tint-teal); }
+.btn.small { min-height: 44px; padding: 0 16px; font-size: 15px; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.btn.danger { color: var(--bad); border-color: var(--bad); background: var(--surface); }
+.eyebrow { font-size: 14px; font-weight: 600; color: var(--accent-deep); }
+.note { font-size: 14px; color: var(--muted); }
+
+/* demo strip */
+.demobar { background: var(--ink); color: #fff; font-size: 13.5px; }
+.demobar .wrap { display: flex; gap: 8px 16px; align-items: center; justify-content: space-between; padding-block: 6px; }
+.demobar nav { display: flex; gap: 2px; flex-shrink: 0; }
+.demobar a { color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 8px; }
+.demobar a[aria-current="true"] { background: #fff; color: var(--ink); font-weight: 600; }
+.demobar .txt { display: none; }
+
+/* header: sticky, language selector, menu */
+header.site { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 30; }
+header.site .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding-block: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); min-width: 0; flex: 1 1 auto; }
+.brand > span:last-child { min-width: 0; }
+.mark { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--accent); color: #fff; display: grid; place-items: center; font-family: var(--font-display); font-size: 22px; }
+.brand b { font-family: var(--font-display); font-weight: 400; font-size: 18px; display: block; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html:lang(zh-Hans) .brand b { font-weight: 600; }
+.brand small { font-size: 13px; color: var(--muted); display: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hright { display: flex; align-items: center; gap: 8px; flex: none; }
+.lang { display: inline-flex; border: 1.5px solid var(--edge); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.lang button { min-height: 42px; min-width: 42px; padding: 0 10px; border: 0; background: none; font-weight: 600; font-size: 14px; cursor: pointer; color: var(--ink); }
+.lang button + button { border-left: 1px solid var(--line); }
+.lang button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.lang button:not([aria-pressed="true"]):hover { background: var(--tint-teal); }
+.menubtn { width: 46px; height: 46px; padding: 0; border: 1.5px solid var(--edge); border-radius: 12px; background: var(--surface); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.menubtn span { display: block; width: 20px; height: 2px; background: var(--ink); border-radius: 2px; transition: transform .15s, opacity .15s; }
+header.site.open .menubtn span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+header.site.open .menubtn span:nth-child(2) { opacity: 0; }
+header.site.open .menubtn span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+#sitenav { display: none; order: 3; width: 100%; flex-direction: column; padding-bottom: 6px; }
+header.site.open #sitenav { display: flex; }
+#sitenav a:not(.btn) { color: var(--ink); text-decoration: none; font-weight: 500; padding: 14px 4px; border-top: 1px solid var(--line); }
+#sitenav .btn { margin-top: 10px; }
+
+/* hero */
+.hero { padding-block: 28px 40px; }
+.hero .wrap { display: grid; gap: 28px; }
+.hero h1 { font-size: clamp(34px, 9vw, 60px); margin-block: 8px 14px; }
+.hero .lead { font-size: 18px; color: var(--muted); max-width: 40ch; }
+.cta { display: grid; gap: 10px; margin-top: 22px; }
+.trust { display: grid; gap: 8px; margin: 22px 0 0; padding: 0; list-style: none; font-size: 15px; color: var(--muted); }
+.trust li { display: flex; gap: 10px; align-items: center; }
+.trust svg { flex: none; width: 20px; height: 20px; color: var(--good); }
+.hero-media { display: grid; gap: 12px; }
+.hero-photos { position: relative; }
+.hero-inset { position: absolute; left: -6px; bottom: -18px; width: 34%; border: 4px solid var(--bg); border-radius: 20px; }
+.nextcard { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; cursor: pointer; margin-top: 14px; }
+.nextcard:hover { border-color: var(--accent); }
+.nextcard small { display: block; color: var(--muted); font-size: 13px; line-height: 1.3; }
+.nextcard b { font-size: 17px; font-variant-numeric: tabular-nums; }
+.nextcard .go { flex: none; color: var(--accent-deep); font-weight: 600; }
+
+section { padding-block: 44px; }
+section.band { background: var(--band); }
+.head { display: grid; gap: 8px; margin-bottom: 22px; max-width: 52ch; }
+.head h2 { font-size: clamp(27px, 6.5vw, 40px); }
+.head p { color: var(--muted); }
+
+/* photos */
+.pic { position: relative; display: block; width: 100%; border-radius: 18px; overflow: hidden; border: 0; padding: 0; background: var(--tint-teal); }
+.pic img { width: 100%; height: 100%; object-fit: cover; display: block; position: absolute; inset: 0; }
+.pic.r54 { aspect-ratio: 5 / 4; } .pic.r45 { aspect-ratio: 4 / 5; } .pic.r43 { aspect-ratio: 4 / 3; } .pic.r11 { aspect-ratio: 1 / 1; } .pic.r169 { aspect-ratio: 16 / 9; }
+.pic.ph { cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 14px; color: var(--accent-deep); border: 1.5px dashed var(--edge); }
+.pic.ph svg { width: 30px; height: 30px; opacity: .8; }
+.pic.ph b { font-size: 14.5px; font-weight: 600; }
+.pic.ph span { font-size: 13px; color: var(--muted); max-width: 22ch; line-height: 1.3; }
+.pic.t2 { background: var(--tint-mint); } .pic.t3 { background: var(--tint-blush); }
+.swap { position: absolute; top: 10px; right: 10px; z-index: 3; border: 0; border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 600; background: var(--surface); color: var(--ink); cursor: pointer; }
+
+/* services */
+.rail { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -16px; padding: 4px 16px 14px; scroll-padding-left: 16px; -webkit-overflow-scrolling: touch; }
+.card { flex: 0 0 78%; max-width: 300px; scroll-snap-align: start; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 10px; display: grid; gap: 10px; align-content: start; }
+.card .body { padding: 2px 8px 8px; display: grid; gap: 6px; }
+.card h3 { font-size: 20px; }
+.kind { font-size: 13px; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.kind i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.kind.skin i { background: #c16048; }
+.card .meta { display: flex; justify-content: space-between; align-items: end; gap: 8px; margin-top: 6px; }
+.price { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.card small { color: var(--muted); font-size: 13.5px; }
+
+/* gallery and team */
+.mosaic { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mosaic .big { grid-column: 1 / -1; }
+.mosaic .pic { height: 100%; }
+.team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; text-align: center; }
+.team .pic { border-radius: 50%; }
+.team b { display: block; font-size: 15px; margin-top: 10px; line-height: 1.25; font-weight: 600; }
+.team small { color: var(--muted); font-size: 13.5px; line-height: 1.25; display: block; }
+.team .pic.ph { padding: 6px; }
+.team .pic.ph span, .team .pic.ph b { display: none; }
+
+/* reviews */
+.revtop { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.score { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; }
+.score b { font-family: var(--font-display); font-weight: 400; font-size: 46px; line-height: 1; font-variant-numeric: tabular-nums; }
+.stars { letter-spacing: 2px; color: var(--edge); font-size: 18px; line-height: 1; white-space: nowrap; }
+.stars .on { color: var(--star); }
+.revgrid { display: grid; gap: 14px; }
+.rev { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; display: grid; gap: 10px; align-content: start; }
+.rev .by { font-size: 14px; color: var(--muted); line-height: 1.5; }
+.rev .by b { color: var(--ink); font-weight: 600; }
+.revmore { margin-top: 16px; }
+.revbox { margin-top: 22px; max-width: 560px; }
+.starpick { display: flex; gap: 6px; flex-wrap: wrap; }
+.starpick button { min-width: 48px; min-height: 48px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 24px; line-height: 1; color: var(--edge); cursor: pointer; }
+.starpick button.on { color: var(--star); }
+.starpick button[aria-pressed="true"] { border-color: var(--accent); background: var(--tint-teal); }
+.lbl { font-size: 14.5px; font-weight: 600; display: block; margin-bottom: 6px; }
+
+/* steps row and booking */
+.how { display: grid; gap: 10px; margin: 0 0 20px; padding: 0; list-style: none; counter-reset: s; }
+.how li { counter-increment: s; display: flex; gap: 12px; align-items: baseline; color: var(--muted); }
+.how li::before { content: counter(s); flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--tint-teal); color: var(--accent-deep); font-weight: 700; font-size: 14px; display: grid; place-items: center; align-self: start; }
+.how b { color: var(--ink); font-weight: 600; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 18px; min-width: 0; }
+.progress { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 6px; }
+.progress i { height: 5px; border-radius: 5px; background: var(--line); }
+.progress i.on { background: var(--accent); }
+.plabels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+.plabels span.on { color: var(--accent-deep); font-weight: 600; }
+.recap { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; min-height: 8px; }
+.recap button { border: 0; background: var(--tint-teal); color: var(--accent-deep); border-radius: 8px; padding: 6px 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.step h3 { font-size: 24px; margin-bottom: 14px; }
+.opts { display: grid; gap: 8px; }
+.opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 10px 16px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); cursor: pointer; text-align: left; width: 100%; }
+.opt:hover { border-color: var(--edge); }
+.opt small { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.25; }
+.opt b { font-weight: 600; }
+.opt .p { font-weight: 700; font-variant-numeric: tabular-nums; }
+.opt[aria-pressed="true"], .cell[aria-pressed="true"] { border-color: var(--accent); background: var(--tint-teal); box-shadow: inset 0 0 0 1px var(--accent); }
+.days { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cell { min-height: 58px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); cursor: pointer; text-align: center; padding: 6px 4px; line-height: 1.25; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cell small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+.cell[disabled] { text-decoration: line-through; opacity: .45; cursor: not-allowed; }
+.fields { display: grid; gap: 12px; }
+label { display: grid; gap: 6px; font-size: 14.5px; font-weight: 600; min-width: 0; }
+label .hint { font-weight: 400; color: var(--muted); font-size: 13.5px; }
+input[type=text], input[type=tel], input[type=number], input[type=date], select { min-height: 50px; border-radius: 12px; border: 1.5px solid var(--edge); background: var(--surface); padding: 0 14px; width: 100%; font-size: 16px; }
+textarea { min-height: 110px; border-radius: 12px; border: 1.5px solid var(--edge); background: var(--surface); padding: 12px 14px; width: 100%; font-size: 16px; resize: vertical; }
+.err { color: var(--bad); font-size: 14.5px; min-height: 20px; margin-top: 8px; }
+.nav { display: flex; gap: 10px; margin-top: 18px; }
+.nav .btn { flex: 1; }
+.confirm { display: grid; gap: 12px; padding: 18px; border-radius: 16px; background: var(--tint-mint); }
+.confirm h3 { font-size: 24px; }
+.confirm .row { display: grid; gap: 8px; }
+
+/* chat */
+.chat { display: grid; gap: 22px; }
+.chatbox { grid-template-columns: minmax(0, 1fr); background: var(--surface); border: 1px solid var(--line); border-radius: 22px; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; min-width: 0; }
+.chatbox .top { padding: 14px 16px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; font-weight: 600; background: var(--tint-teal); }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--good); flex: none; }
+.log { padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; height: min(50vh, 340px); overflow-y: auto; }
+.msg { max-width: 88%; padding: 10px 14px; border-radius: 16px; font-size: 15.5px; white-space: pre-line; }
+.msg.bot { background: var(--band); border-bottom-left-radius: 4px; justify-self: start; }
+.msg.me { background: var(--accent); color: #fff; border-bottom-right-radius: 4px; justify-self: end; }
+.quick { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 12px; }
+.quick button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 500; font-size: 14.5px; white-space: nowrap; }
+.quick button:hover { border-color: var(--accent); }
+.ask { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.ask input { flex: 1; min-width: 0; }
+.chat ul { margin: 12px 0 0; padding-left: 20px; color: var(--muted); display: grid; gap: 6px; }
+
+/* faq */
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 0 16px; }
+details + details { margin-top: 8px; }
+summary { cursor: pointer; font-weight: 600; min-height: 52px; display: flex; align-items: center; list-style: none; justify-content: space-between; gap: 12px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-size: 22px; color: var(--accent-deep); line-height: 1; }
+details[open] summary::after { content: "\2212"; }
+details p { padding: 0 0 16px; color: var(--muted); }
+
+/* contact: map, hours, email, social */
+.find { display: grid; gap: 22px; }
+.map { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); aspect-ratio: 4 / 3; background: var(--band); }
+.map iframe { width: 100%; height: 100%; border: 0; display: block; }
+.maplinks { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.info { display: grid; gap: 18px; align-content: start; min-width: 0; }
+.hrs { list-style: none; margin: 0; padding: 0; display: grid; }
+.hrs li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.hrs li:last-child { border-bottom: 0; }
+.hrs li.today { font-weight: 700; color: var(--accent-deep); }
+.shut { color: var(--muted); }
+.contact { margin: 0; display: grid; gap: 2px; }
+.contact dt { font-weight: 600; margin-top: 12px; }
+.contact dt:first-child { margin-top: 0; }
+.contact dd { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.social { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.social > span { font-weight: 600; margin-right: 4px; }
+
+footer { background: var(--ink); color: #dce9ed; padding-block: 28px calc(var(--bar) + 28px); font-size: 14.5px; }
+footer .wrap { display: grid; gap: 6px; }
+footer b { font-family: var(--font-display); font-weight: 400; font-size: 18px; color: #fff; }
+html:lang(zh-Hans) footer b { font-weight: 600; }
+footer a { color: #fff; }
+.flinks { display: flex; gap: 6px 18px; flex-wrap: wrap; margin-top: 4px; }
+
+/* phone bar and floating WhatsApp */
+.bar { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr; gap: 10px; padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: var(--surface); border-top: 1px solid var(--line); }
+.bar .btn { min-height: 48px; }
+body.admin .bar { display: none; }
+.wafloat { position: fixed; z-index: 25; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(var(--bar) + 12px + env(safe-area-inset-bottom, 0px)); display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 56px; min-height: 56px; padding: 0 14px; border-radius: 28px; background: var(--good); color: #fff; text-decoration: none; font-weight: 700; box-shadow: 0 6px 18px rgba(20, 45, 54, .3); }
+.wafloat:hover { background: #165a36; }
+.wafloat svg { width: 28px; height: 28px; flex: none; }
+.wafloat .lbl2 { display: none; }
+
+/* admin */
+.adminhead { display: grid; gap: 14px; margin-bottom: 18px; }
+.adminhead h2 { font-size: clamp(30px, 7vw, 42px); }
+.adminhead p { color: var(--muted); max-width: 62ch; }
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
+.tabs button { flex: none; min-height: 46px; padding: 0 14px; border: 0; background: none; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+.tabs button[aria-selected="true"] { color: var(--accent-deep); border-bottom-color: var(--accent); }
+.explain { background: var(--tint-teal); border-radius: 16px; padding: 16px 18px; margin-bottom: 20px; display: grid; gap: 8px; }
+.explain h3 { font-size: 20px; }
+.explain p { color: var(--ink); }
+.explain .seen { color: var(--muted); font-size: 14.5px; }
+.explain .seen b { color: var(--ink); }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+.stat b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 32px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 14px; color: var(--muted); }
+.stat.alert { background: #fff4d8; border-color: #e3c477; }
+.legend { display: grid; gap: 8px; margin: 0 0 18px; padding: 0; list-style: none; }
+.legend li { display: flex; gap: 10px; align-items: baseline; font-size: 15px; color: var(--muted); }
+.legend b { color: var(--ink); font-weight: 600; }
+.chip { display: inline-block; flex: none; min-width: 84px; text-align: center; padding: 2px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; border: 1.5px solid currentColor; }
+.chip.New { color: var(--warn); } .chip.Confirmed { color: var(--good); } .chip.Done { color: var(--muted); } .chip.No-show { color: var(--bad); }
+table, thead, tbody, tr, td { display: block; }
+thead { display: none; }
+tr { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 10px 14px; margin-bottom: 10px; }
+td { padding: 6px 0; display: flex; justify-content: space-between; gap: 12px; align-items: center; font-size: 15px; text-align: right; }
+td::before { content: attr(data-l); color: var(--muted); font-size: 13px; font-weight: 600; text-align: left; }
+select.status { min-height: 42px; width: auto; font-weight: 700; padding: 0 10px; border-radius: 10px; }
+select.status[data-s="New"], select.status[data-s="Pending"] { color: var(--warn); border-color: var(--warn); }
+select.status[data-s="Confirmed"], select.status[data-s="Shown"] { color: var(--good); border-color: var(--good); }
+select.status[data-s="No-show"], select.status[data-s="Hidden"] { color: var(--bad); border-color: var(--bad); }
+.tag { font-size: 12px; padding: 1px 8px; border-radius: 6px; background: var(--band); color: var(--muted); margin-left: 6px; font-weight: 500; white-space: nowrap; }
+.addbox { margin-top: 14px; }
+.addbox .fields { padding-bottom: 16px; }
+.svcrow { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 10px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; align-items: end; }
+.svcrow .c6 { grid-column: span 6; } .svcrow .c3 { grid-column: span 3; }
+.svcrow.off { background: var(--band); }
+.check { display: flex; align-items: center; gap: 10px; font-weight: 600; min-height: 44px; cursor: pointer; }
+.check input { width: 22px; height: 22px; accent-color: var(--accent); }
+.toggles { display: flex; flex-wrap: wrap; gap: 8px; }
+.toggle { min-height: 46px; padding: 0 16px; border-radius: 12px; border: 1.5px solid var(--edge); background: var(--surface); cursor: pointer; font-weight: 600; font-variant-numeric: tabular-nums; }
+.toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.toggle.day[aria-pressed="false"] { background: var(--band); color: var(--muted); }
+.card2 { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin-bottom: 14px; display: grid; gap: 12px; }
+.card2 h3 { font-size: 20px; }
+.blocked { display: flex; flex-wrap: wrap; gap: 8px; }
+.blocked span { display: inline-flex; gap: 8px; align-items: center; background: var(--tint-blush); border-radius: 8px; padding: 4px 4px 4px 12px; font-weight: 600; }
+.blocked button { border: 0; background: rgba(255,255,255,.7); border-radius: 6px; min-width: 32px; min-height: 32px; cursor: pointer; font-size: 18px; line-height: 1; }
+.rvtop { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; }
+.rvact { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.flow { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; counter-reset: f; }
+.flow li { counter-increment: f; position: relative; padding: 0 0 18px 44px; }
+.flow li::before { content: counter(f); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; display: grid; place-items: center; }
+.flow li::after { content: ""; position: absolute; left: 14px; top: 34px; bottom: 4px; width: 2px; background: var(--line); }
+.flow li:last-child::after { display: none; }
+.flow b { display: block; }
+.flow span { color: var(--muted); }
+.who { width: 100%; font-size: 15px; }
+.who th { text-align: left; font-size: 13px; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.who td { display: table-cell; text-align: left; padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.who td::before { content: none; }
+.who { display: table; border-collapse: collapse; }
+.who thead { display: table-header-group; } .who tbody { display: table-row-group; } .who tr { display: table-row; border: 0; padding: 0; margin: 0; border-radius: 0; background: none; } .who th, .who td { display: table-cell; }
+.scroll { overflow-x: auto; }
+.twocol { display: grid; gap: 14px; }
+.later { margin: 0; padding-left: 20px; color: var(--muted); display: grid; gap: 6px; }
+
+/* very small phones */
+@media (max-width: 359px) {
+  .lang button { min-width: 38px; padding: 0 8px; }
+  .days { grid-template-columns: repeat(3, 1fr); }
+  .times { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* tablet (portrait and small landscape) */
+@media (min-width: 600px) {
+  .demobar .txt { display: inline; }
+  .brand small { display: block; }
+  .hero { padding-block: 44px 56px; }
+  .hero .lead { font-size: 19px; max-width: 46ch; }
+  .hero-media { max-width: 560px; }
+  .cta { display: flex; }
+  section { padding-block: 56px; }
+  .rail { margin-inline: 0; padding-inline: 0; overflow: visible; display: grid; grid-template-columns: repeat(2, 1fr); }
+  .card { flex: none; max-width: none; }
+  .mosaic { grid-template-columns: repeat(4, 1fr); }
+  .mosaic .big { grid-column: span 2; grid-row: span 2; }
+  .mosaic .big .pic { aspect-ratio: auto; }
+  .team { max-width: 520px; }
+  .revgrid { grid-template-columns: repeat(2, 1fr); }
+  .how { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .panel { padding: 26px; max-width: 680px; }
+  .times { grid-template-columns: repeat(4, 1fr); }
+  .stats { grid-template-columns: repeat(4, 1fr); }
+  .map { aspect-ratio: 16 / 10; }
+  .twocol { grid-template-columns: 1fr 1fr; gap: 24px; }
+  .wafloat { bottom: calc(var(--bar) + 16px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* laptop and landscape tablet */
+@media (min-width: 821px) {
+  header.site .wrap { flex-wrap: nowrap; gap: 12px 20px; padding-block: 12px; }
+  .brand { flex: 0 1 auto; }
+  .menubtn { display: none; }
+  #sitenav { display: flex; flex-direction: row; align-items: center; gap: 22px; order: 0; width: auto; padding: 0; margin-left: auto; }
+  #sitenav a:not(.btn) { padding: 0; border: 0; }
+  #sitenav a:not(.btn):hover { color: var(--accent-deep); text-decoration: underline; text-underline-offset: 4px; }
+  #sitenav .btn { margin: 0; }
+  .hero { padding-block: 56px 72px; }
+  .hero .wrap { grid-template-columns: 1.05fr 1fr; align-items: center; gap: 56px; }
+  .hero-media { max-width: none; }
+  section { padding-block: 72px; }
+  .rail { grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .revgrid { grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .chat { grid-template-columns: 1.1fr 1fr; align-items: start; gap: 44px; }
+  .find { grid-template-columns: 1.15fr 1fr; gap: 44px; align-items: start; }
+  .map { aspect-ratio: 4 / 3.4; }
+  .bar { display: none; }
+  footer { padding-block: 28px; }
+  .wafloat { right: 24px; bottom: 24px; padding: 0 20px 0 16px; }
+  .wafloat .lbl2 { display: inline; }
+  table { display: table; width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; font-size: 15px; }
+  thead { display: table-header-group; } tbody { display: table-row-group; }
+  tr { display: table-row; border: 0; border-radius: 0; padding: 0; margin: 0; background: none; }
+  th { text-align: left; font-size: 13px; color: var(--muted); padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 600; }
+  td { display: table-cell; padding: 12px 16px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  td::before { content: none; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .svcrow { grid-template-columns: 2.4fr 1fr 1fr 1fr auto auto; }
+  .svcrow .c6, .svcrow .c3 { grid-column: auto; }
+  .svcrow .lng { grid-column: span 3; }
+  .adminhead { grid-template-columns: 1fr auto; align-items: end; }
+}
+
+/* large screens */
+@media (min-width: 1200px) {
+  .hero h1 { font-size: 64px; }
+  .hero .lead { font-size: 20px; }
+  .hero .wrap { gap: 72px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .menubtn span { transition: none; } }
+</style>
+</head>
+<body>
+
+<div class="demobar">
+  <div class="wrap">
+    <span><span class="txt" data-i="demo_prefix"></span><span data-i="demo_text"></span></span>
+    <nav aria-label="Demo view">
+      <a href="#" id="nav-site" aria-current="true" data-i="nav_site"></a>
+      <a href="#admin" id="nav-admin" data-i="nav_admin"></a>
+    </nav>
+  </div>
+</div>
+
+<div id="view-site">
+  <header class="site" id="site-header">
+    <div class="wrap">
+      <a class="brand" href="#"><span class="mark" id="mark"></span><span><b id="brand-name"></b><small id="brand-area"></small></span></a>
+      <nav id="sitenav" aria-label="Site">
+        <a href="#services" data-i="nav_services"></a>
+        <a href="#team" data-i="nav_team"></a>
+        <a href="#reviews" data-i="nav_reviews"></a>
+        <a href="#faq" data-i="nav_faq"></a>
+        <a href="#contact" data-i="nav_contact"></a>
+        <a class="btn small" href="#book" data-i="book_now"></a>
+      </nav>
+      <div class="hright">
+        <div class="lang" role="group" data-ia="lang_label">
+          <button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button>
+          <button type="button" data-lang="zh" lang="zh-Hans" aria-pressed="false">中文</button>
+          <button type="button" data-lang="ms" lang="ms" aria-pressed="false">BM</button>
+        </div>
+        <button type="button" class="menubtn" id="menubtn" aria-expanded="false" aria-controls="sitenav" data-ia="menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow" id="hero-eyebrow"></p>
+        <h1><span id="h-a"></span> <span id="h-b"></span></h1>
+        <p class="lead" id="hero-lead"></p>
+        <div class="cta">
+          <a class="btn" href="#book" data-i="pick_time"></a>
+          <a class="btn line" id="wa-hero" href="#" target="_blank" rel="noopener" data-i="wa_msg"></a>
+        </div>
+        <ul class="trust">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i="trust1"></span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i="trust2"></span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i="trust3"></span></li>
+        </ul>
+      </div>
+      <div class="hero-media">
+        <div class="hero-photos">
+          <div id="hero-pic"></div>
+          <div class="hero-inset" id="hero-inset"></div>
+        </div>
+        <button type="button" class="nextcard" id="nextchip"></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="services" class="band">
+    <div class="wrap">
+      <div class="head">
+        <h2 data-i="offer_h"></h2>
+        <p data-i="offer_p"></p>
+      </div>
+      <div class="rail" id="rail"></div>
+      <p class="note" style="margin-top:6px" data-i="svc_note"></p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="head">
+        <h2 data-i="look_h"></h2>
+        <p data-i="look_p"></p>
+      </div>
+      <div class="mosaic" id="mosaic"></div>
+    </div>
+  </section>
+
+  <section id="team" class="band">
+    <div class="wrap">
+      <div class="head"><h2 data-i="team_h"></h2></div>
+      <div class="team" id="teamgrid"></div>
+    </div>
+  </section>
+
+  <section id="reviews">
+    <div class="wrap">
+      <div class="head">
+        <h2 data-i="rev_h"></h2>
+        <p data-i="rev_p"></p>
+      </div>
+      <div class="revtop">
+        <div class="score" id="rev-score"></div>
+        <a class="btn line small" id="rev-google" href="#" target="_blank" rel="noopener" data-i="rev_google"></a>
+      </div>
+      <div class="revgrid" id="rev-grid"></div>
+      <button type="button" class="btn line revmore" id="rev-more" data-i="rev_more" hidden></button>
+      <p class="note" id="rev-note" style="margin-top:14px" data-i="rev_note"></p>
+      <details class="revbox" id="revbox">
+        <summary data-i="write_review"></summary>
+        <form class="fields" id="rev-form" novalidate>
+          <label for="r-name"><span data-i="f_name"></span><input type="text" id="r-name" autocomplete="name"></label>
+          <div><span class="lbl" data-i="your_rating"></span><div class="starpick" id="rev-stars"></div></div>
+          <label for="r-text"><span data-i="your_review"></span><textarea id="r-text" rows="4"></textarea></label>
+          <p class="err" id="r-err" role="alert"></p>
+          <button type="submit" class="btn" data-i="send_review"></button>
+          <p class="confirm" id="r-done" role="status" hidden data-i="rev_thanks"></p>
+        </form>
+      </details>
+    </div>
+  </section>
+
+  <section id="book" class="band">
+    <div class="wrap">
+      <div class="head">
+        <h2 data-i="book_h"></h2>
+      </div>
+      <ol class="how">
+        <li><span><b data-i="how1"></b> <span data-i="how1d"></span></span></li>
+        <li><span><b data-i="how2"></b> <span data-i="how2d"></span></span></li>
+        <li><span><b data-i="how3"></b> <span data-i="how3d"></span></span></li>
+      </ol>
+      <div class="panel" id="wizard">
+        <div class="progress" id="progress" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="plabels" id="plabels" aria-hidden="true"><span data-i="st1"></span><span data-i="st2"></span><span data-i="st3"></span><span data-i="st4"></span></div>
+        <div class="recap" id="recap" aria-live="polite"></div>
+        <form id="form" novalidate>
+          <div class="step" data-step="1"><h3 data-i="s1"></h3><div class="opts" id="pick-service"></div></div>
+          <div class="step" data-step="2" hidden><h3 data-i="s2"></h3><div class="days" id="pick-date"></div></div>
+          <div class="step" data-step="3" hidden><h3 data-i="s3"></h3><div class="times" id="pick-time"></div></div>
+          <div class="step" data-step="4" hidden>
+            <h3 data-i="s4"></h3>
+            <div class="fields">
+              <label for="f-name"><span data-i="f_name"></span><input type="text" id="f-name" autocomplete="name"></label>
+              <label for="f-phone"><span data-i="f_phone"></span><span class="hint" data-i="f_phone_hint"></span><input type="tel" id="f-phone" autocomplete="tel" inputmode="tel" placeholder="012 345 6789"></label>
+            </div>
+            <p class="err" id="err" role="alert"></p>
+          </div>
+          <div class="nav">
+            <button type="button" class="btn line" id="back" data-i="back" hidden></button>
+            <button type="button" class="btn" id="next" data-i="next" disabled></button>
+            <button type="submit" class="btn" id="submit" data-i="send_req" hidden></button>
+          </div>
+        </form>
+        <div id="done" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ask">
+    <div class="wrap">
+      <div class="head">
+        <h2 data-i="ask_h"></h2>
+        <p data-i="ask_p"></p>
+      </div>
+      <div class="chat">
+        <div class="chatbox">
+          <div class="top"><span class="dot" aria-hidden="true"></span><span id="bot-name"></span></div>
+          <div class="log" id="log" aria-live="polite"></div>
+          <div>
+            <div class="quick" id="quick"></div>
+            <form class="ask" id="ask-form">
+              <label for="ask-input" style="position:absolute;left:-9999px" data-i="your_question"></label>
+              <input type="text" id="ask-input" data-ip="ask_ph" autocomplete="off">
+              <button class="btn small" type="submit" data-i="send"></button>
+            </form>
+          </div>
+        </div>
+        <div>
+          <h3 style="font-size:24px" data-i="does_h"></h3>
+          <ul>
+            <li data-i="does1"></li>
+            <li data-i="does2"></li>
+            <li data-i="does3"></li>
+            <li data-i="does4"></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="band">
+    <div class="wrap">
+      <div class="head"><h2 data-i="faq_h"></h2></div>
+      <details><summary data-i="fq1"></summary><p data-i="fa1"></p></details>
+      <details><summary data-i="fq2"></summary><p data-i="fa2"></p></details>
+      <details><summary data-i="fq3"></summary><p data-i="fa3"></p></details>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <div class="head"><h2 data-i="find_h"></h2></div>
+      <div class="find">
+        <div>
+          <div class="map"><iframe id="map" title="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+          <div class="maplinks">
+            <a class="btn small" id="map-open" href="#" target="_blank" rel="noopener" data-i="open_maps"></a>
+            <a class="btn line small" id="map-dir" href="#" target="_blank" rel="noopener" data-i="directions"></a>
+          </div>
+        </div>
+        <div class="info">
+          <div class="card2" style="margin:0">
+            <h3 data-i="hours_h"></h3>
+            <ul class="hrs" id="hours-list"></ul>
+          </div>
+          <dl class="contact">
+            <dt data-i="where"></dt><dd id="c-addr"></dd>
+            <dt data-i="email"></dt><dd><a id="c-email" href="#"></a></dd>
+            <dt data-i="phone"></dt><dd><a id="c-phone" href="#"></a></dd>
+            <dt>WhatsApp</dt><dd><a id="c-wa" href="#" target="_blank" rel="noopener"></a></dd>
+            <dt data-i="payment_h"></dt><dd data-i="payment_d"></dd>
+          </dl>
+          <div class="social">
+            <span data-i="follow"></span>
+            <a class="btn line small" id="c-ig" href="#" target="_blank" rel="noopener">Instagram</a>
+            <a class="btn line small" id="c-fb" href="#" target="_blank" rel="noopener">Facebook</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <b id="foot-name"></b>
+      <span data-i="foot_demo"></span>
+      <div class="flinks">
+        <a id="f-mail" href="#"></a>
+        <a id="f-ig" href="#" target="_blank" rel="noopener">Instagram</a>
+        <a id="f-fb" href="#" target="_blank" rel="noopener">Facebook</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="bar">
+    <a class="btn" href="#book" data-i="book_now"></a>
+  </div>
+  <a class="wafloat" id="wa-float" href="#" target="_blank" rel="noopener" data-ia="wa_float">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1.2-1.6-2.2-1.2-.9.8c-1-.4-2-1.4-2.4-2.4l.8-.9-1.2-2.2z"/></svg>
+    <span class="lbl2" data-i="wa_label"></span>
+  </a>
+</div>
+
+<div id="view-admin" hidden>
+  <section style="padding-top:28px">
+    <div class="wrap">
+      <div class="adminhead">
+        <div style="display:grid;gap:8px">
+          <p class="eyebrow">Clinic control panel</p>
+          <h2>Run the website from here</h2>
+          <p>This is where clinic staff look after the website. Change a price, switch off a time slot or update the phone number, and the website shows it straight away. No coding needed. (The staff panel is in English.)</p>
+        </div>
+        <a class="btn line small" href="#" id="viewsite">View the website</a>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Admin sections" id="tabs">
+        <button type="button" role="tab" data-tab="bookings" aria-selected="true">Bookings</button>
+        <button type="button" role="tab" data-tab="reviews" aria-selected="false">Reviews</button>
+        <button type="button" role="tab" data-tab="services" aria-selected="false">Services and prices</button>
+        <button type="button" role="tab" data-tab="hours" aria-selected="false">Opening times</button>
+        <button type="button" role="tab" data-tab="details" aria-selected="false">Clinic details</button>
+        <button type="button" role="tab" data-tab="how" aria-selected="false">How it works</button>
+      </div>
+
+      <div class="tabpanel" data-panel="bookings">
+        <div class="explain">
+          <h3>Bookings</h3>
+          <p>Every request from the website lands here as <b>New</b>. Reply to the patient on WhatsApp, then change the status so the whole team can see where each booking stands.</p>
+          <p class="seen"><b>What patients see:</b> times that are taken disappear from the booking form, so nobody is double booked.</p>
+        </div>
+        <div class="stats" id="stats"></div>
+        <ul class="legend">
+          <li><span class="chip New">New</span><span><b>Needs a reply.</b> A patient has asked for this time.</span></li>
+          <li><span class="chip Confirmed">Confirmed</span><span><b>Agreed with the patient.</b> The time stays blocked on the website.</span></li>
+          <li><span class="chip Done">Done</span><span><b>The visit happened.</b> Counts towards booked value.</span></li>
+          <li><span class="chip No-show">No-show</span><span><b>The patient did not come.</b> The time opens up again for others.</span></li>
+        </ul>
+        <table>
+          <thead><tr><th>When</th><th>Patient</th><th>Service</th><th class="num">Price</th><th>Source</th><th>Status</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <details class="addbox">
+          <summary>Add a booking taken by phone or at the desk</summary>
+          <form class="fields" id="addform" novalidate>
+            <label for="a-name">Patient name<input type="text" id="a-name"></label>
+            <label for="a-service">Service<select id="a-service"></select></label>
+            <label for="a-date">Day<select id="a-date"></select></label>
+            <label for="a-time">Time<select id="a-time"></select></label>
+            <label for="a-source">How they booked<select id="a-source"><option>Phone call</option><option>Walk-in</option><option>WhatsApp</option></select></label>
+            <p class="err" id="a-err" role="alert"></p>
+            <button type="submit" class="btn">Add booking</button>
+          </form>
+        </details>
+      </div>
+
+      <div class="tabpanel" data-panel="reviews" hidden>
+        <div class="explain">
+          <h3>Reviews</h3>
+          <p>Reviews that patients write on the website wait here as <b>Pending</b>. Set one to <b>Shown</b> to put it on the website, or <b>Hidden</b> to take it off. You can also add reviews you received on Google or Facebook. Only add reviews that real patients wrote.</p>
+          <p class="seen"><b>What patients see:</b> only reviews set to Shown, and the average star rating is worked out from those. The example reviews are placeholders: hide or delete them before going live.</p>
+        </div>
+        <div class="stats" id="rev-stats"></div>
+        <div id="rev-admin-list"></div>
+        <details class="addbox">
+          <summary>Add a review received elsewhere</summary>
+          <form class="fields" id="radd" novalidate>
+            <label for="ra-name">Patient name<input type="text" id="ra-name"></label>
+            <label for="ra-stars">Stars<select id="ra-stars"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+            <label for="ra-text">Review text<textarea id="ra-text" rows="3"></textarea></label>
+            <label for="ra-source">Where it was written<select id="ra-source"><option>Google</option><option>Facebook</option><option>Website</option></select></label>
+            <p class="err" id="ra-err" role="alert"></p>
+            <button type="submit" class="btn">Add review</button>
+          </form>
+        </details>
+      </div>
+
+      <div class="tabpanel" data-panel="services" hidden>
+        <div class="explain">
+          <h3>Services and prices</h3>
+          <p>This list is the single source of truth. Edit a name, length or price, or add a new treatment, and it updates everywhere.</p>
+          <p class="seen"><b>What patients see:</b> the service cards, the booking form and the assistant's answers. Untick "Show on website" to hide a service without deleting it. Fill in the Chinese and Malay names so each language shows the right one; if left empty, the English name is used.</p>
+        </div>
+        <div id="svc-list"></div>
+        <button type="button" class="btn" id="svc-add">Add a service</button>
+      </div>
+
+      <div class="tabpanel" data-panel="hours" hidden>
+        <div class="explain">
+          <h3>Opening times</h3>
+          <p>Choose which days you are open, which appointment times patients can book, and block any day you are away.</p>
+          <p class="seen"><b>What patients see:</b> only open days and switched-on times in the booking form, and the business hours table in the contact section. Blocked days do not appear at all.</p>
+        </div>
+        <div class="card2"><h3>Days we are open</h3><div class="toggles" id="day-toggles"></div></div>
+        <div class="card2"><h3>Appointment times</h3><p class="note">Each button is a one-hour slot. Switch off lunch or any time the team is busy.</p><div class="toggles" id="slot-toggles"></div></div>
+        <div class="card2">
+          <h3>Days off and holidays</h3>
+          <p class="note">Block a whole day, for example a public holiday or a doctor's leave.</p>
+          <div class="fields" style="grid-template-columns:1fr auto;align-items:end"><label for="b-date">Day to block<input type="date" id="b-date"></label><button type="button" class="btn" id="b-add">Block day</button></div>
+          <div class="blocked" id="blocked"></div>
+        </div>
+      </div>
+
+      <div class="tabpanel" data-panel="details" hidden>
+        <div class="explain">
+          <h3>Clinic details</h3>
+          <p>The words and contact details on the website. Change them whenever you like.</p>
+          <p class="seen"><b>What patients see:</b> the clinic name, headline, address, map, email, phone, social links and the WhatsApp buttons. <b>Photos:</b> tap any photo on the website to replace it. The headline and welcome text are translated automatically until you edit them; once edited, your text shows in every language.</p>
+        </div>
+        <div class="card2">
+          <div class="fields">
+            <label for="d-name">Clinic name<input type="text" id="d-name"></label>
+            <label for="d-area">Area<input type="text" id="d-area"></label>
+            <label for="d-address">Address<span class="hint">The map on the website finds this address.</span><input type="text" id="d-address"></label>
+            <label for="d-wa">WhatsApp number<span class="hint">Digits only, with country code, for example 60123456789.</span><input type="tel" id="d-wa" inputmode="numeric"></label>
+            <label for="d-email">Email address<input type="text" id="d-email" inputmode="email" autocomplete="off"></label>
+            <label for="d-phone">Phone number<input type="tel" id="d-phone"></label>
+            <label for="d-ig">Instagram link<span class="hint">Full link, for example https://www.instagram.com/yourclinic. Leave empty to hide.</span><input type="text" id="d-ig"></label>
+            <label for="d-fb">Facebook link<span class="hint">Full link to the clinic page. Leave empty to hide.</span><input type="text" id="d-fb"></label>
+            <label for="d-gr">Google review link<span class="hint">Where patients can leave a Google review. Optional.</span><input type="text" id="d-gr"></label>
+            <label for="d-map">Google Maps link<span class="hint">Optional. The share link from Google Maps for the "Open in Google Maps" button.</span><input type="text" id="d-map"></label>
+            <label for="d-ha">Headline, first line<input type="text" id="d-ha"></label>
+            <label for="d-hb">Headline, second line<input type="text" id="d-hb"></label>
+            <label for="d-lead">Short welcome text<input type="text" id="d-lead"></label>
+          </div>
+        </div>
+        <a class="btn line" href="#" id="photos-go">Open the website to change photos</a>
+      </div>
+
+      <div class="tabpanel" data-panel="how" hidden>
+        <div class="explain">
+          <h3>How it all works</h3>
+          <p>What happens when a patient books, who looks after what, and what this demo does not do yet.</p>
+        </div>
+        <div class="card2">
+          <h3>When a patient books</h3>
+          <ol class="flow">
+            <li><b>The patient picks a service, day and time</b><span>on the website, in four taps, in English, Chinese or Malay.</span></li>
+            <li><b>The request appears under Bookings as New</b><span>and that time is blocked for other patients.</span></li>
+            <li><b>Staff reply on WhatsApp</b><span>The patient can also send the request to the clinic's WhatsApp themselves from the confirmation screen.</span></li>
+            <li><b>Staff set the status to Confirmed</b><span>so everyone can see it is agreed.</span></li>
+            <li><b>After the visit, set Done or No-show</b><span>A No-show frees the time slot again.</span></li>
+          </ol>
+        </div>
+        <div class="card2">
+          <h3>Who looks after what</h3>
+          <div class="scroll"><table class="who"><thead><tr><th>Clinic staff</th><th>Our team</th></tr></thead><tbody>
+            <tr><td>Reply to booking requests and set their status</td><td>Hosting, domain name and security</td></tr>
+            <tr><td>Change prices, services, opening times and days off</td><td>Fixes and small design updates each month</td></tr>
+            <tr><td>Approve or hide patient reviews</td><td>Teaching the assistant the clinic's FAQ</td></tr>
+            <tr><td>Swap in new photos, add bookings taken by phone or at the desk</td><td>A short monthly report on bookings</td></tr>
+          </tbody></table></div>
+          <p class="note">This split is our proposal for the monthly fee. The clinic never needs to touch code.</p>
+        </div>
+        <div class="card2">
+          <h3>This demo and the live version</h3>
+          <div class="twocol">
+            <div><b>In this demo</b><ul class="later"><li>Everything you change is saved only in this browser.</li><li>Bookings and reviews are not sent anywhere automatically.</li><li>The assistant uses preset answers.</li><li>The example reviews are placeholders.</li></ul></div>
+            <div><b>In a live clinic site</b><ul class="later"><li>Bookings, reviews and settings saved in a shared online database.</li><li>Each booking sent to the clinic's WhatsApp automatically.</li><li>Two-way sync with the clinic's Google Calendar.</li><li>An AI assistant trained on the clinic's own FAQ.</li><li>A staff login to keep this page private.</li></ul></div>
+          </div>
+        </div>
+        <button type="button" class="btn danger" id="reset">Reset demo to the example clinic</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+// ---- Starting settings for the example clinic. Staff can change all of these in the Admin page. ----
+const DEFAULTS = {
+  name: 'Aurelia Skin & Dental',
+  area: 'Medini, Iskandar Puteri',
+  address: 'Example address, Medini, 79250 Iskandar Puteri, Johor',
+  headlineA: 'Gentle care for',
+  headlineB: 'your teeth and skin.',
+  lead: 'Book online in a minute, or message us on WhatsApp.',
+  whatsapp: '60120000000',
+  email: 'hello@example.com',
+  phone: '+60 12-000 0000',
+  instagram: 'https://www.instagram.com/example',
+  facebook: 'https://www.facebook.com/example',
+  googleReview: '',
+  mapsLink: '',
+  closed: [0],
+  slots: ['10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00', '18:00'],
+  blocked: [],
+  services: [
+    { id: 'skin', name: 'Skin consultation', nameZh: '皮肤咨询', nameMs: 'Perundingan kulit', kind: 'Skin', mins: 30, price: 150, on: true },
+    { id: 'hydra', name: 'HydraFacial', nameZh: 'HydraFacial 焕肤护理', nameMs: 'HydraFacial', kind: 'Skin', mins: 60, price: 280, on: true },
+    { id: 'pico', name: 'Pico laser, per session', nameZh: '皮秒激光（每次）', nameMs: 'Laser Pico, setiap sesi', kind: 'Skin', mins: 45, price: 650, on: true },
+    { id: 'scale', name: 'Check-up and scaling', nameZh: '检查与洗牙', nameMs: 'Pemeriksaan dan penskalaan', kind: 'Dental', mins: 45, price: 120, on: true },
+    { id: 'white', name: 'Teeth whitening', nameZh: '牙齿美白', nameMs: 'Pemutihan gigi', kind: 'Dental', mins: 60, price: 590, on: true },
+    { id: 'braces', name: 'Braces consultation', nameZh: '牙套咨询', nameMs: 'Perundingan braces', kind: 'Dental', mins: 30, price: 80, on: true }
+  ]
+};
+const ALLSLOTS = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'];
+// Photos: leave empty to show an "Add a photo" slot. On a real site put a file path or URL here, for example hero: 'photos/hero.jpg'.
+const IMAGES = {};
+const TEAM = [{ name: 'Dr. Example', role: 'role_aesthetic' }, { name: 'Dr. Example', role: 'role_dentist' }, { name: 'Example Name', role: 'role_front' }];
+
+// ---- Translations: key: [English, Chinese, Malay]. Have a native speaker check them before a real clinic goes live. ----
+const LANGS = ['en', 'zh', 'ms'];
+const D = {
+  demo_prefix: ["Template demo. ", "模板演示。", "Demo templat. "],
+  demo_text: ["Example clinic and bookings", "示例诊所与预约", "Contoh klinik dan tempahan"],
+  nav_site: ["Website", "网站", "Laman web"],
+  nav_admin: ["Admin", "管理后台", "Admin"],
+  nav_services: ["Services", "服务项目", "Perkhidmatan"],
+  nav_team: ["Team", "医疗团队", "Pasukan"],
+  nav_reviews: ["Reviews", "客户评价", "Ulasan"],
+  nav_faq: ["Questions", "常见问题", "Soalan lazim"],
+  nav_contact: ["Contact", "联系我们", "Hubungi"],
+  book_now: ["Book now", "立即预约", "Tempah sekarang"],
+  menu: ["Menu", "菜单", "Menu"],
+  lang_label: ["Language", "语言", "Bahasa"],
+  welcome: ["Welcome to {name}", "欢迎来到{name}", "Selamat datang ke {name}"],
+  h_a: ["Gentle care for", "用心呵护您的", "Penjagaan lembut untuk"],
+  h_b: ["your teeth and skin.", "牙齿与肌肤。", "gigi dan kulit anda."],
+  lead: ["Book online in a minute, or message us on WhatsApp.", "一分钟在线预约，或通过 WhatsApp 联系我们。", "Tempah dalam talian dalam seminit, atau mesej kami di WhatsApp."],
+  pick_time: ["Pick a time", "选择时间", "Pilih masa"],
+  wa_msg: ["Message us on WhatsApp", "通过 WhatsApp 联系我们", "Mesej kami di WhatsApp"],
+  trust1: ["Prices shown before you book", "预约前即可查看价格", "Harga dipaparkan sebelum anda menempah"],
+  trust2: ["Pay at the clinic after your visit", "就诊后在诊所付款", "Bayar di klinik selepas lawatan"],
+  trust3: ["We confirm on WhatsApp", "我们通过 WhatsApp 确认", "Kami sahkan melalui WhatsApp"],
+  next_free: ["Next free time", "最近的空档", "Masa kosong seterusnya"],
+  book_this: ["Book this", "预约此时段", "Tempah masa ini"],
+  offer_h: ["What we offer", "我们的服务", "Perkhidmatan kami"],
+  offer_p: ["Skin and dental care under one roof.", "皮肤与牙科护理，一站式服务。", "Penjagaan kulit dan pergigian di bawah satu bumbung."],
+  svc_note: ["Example services and prices. Each clinic supplies its own.", "示例服务与价格，各诊所自行提供。", "Contoh perkhidmatan dan harga. Setiap klinik menyediakan sendiri."],
+  min: ["min", "分钟", "min"],
+  book: ["Book", "预约", "Tempah"],
+  kind_Skin: ["Skin", "皮肤", "Kulit"],
+  kind_Dental: ["Dental", "牙科", "Pergigian"],
+  look_h: ["A look inside", "走进诊所", "Lihat dalam klinik"],
+  look_p: ["Come and see the clinic before you book.", "预约前，先来看看我们的诊所。", "Lihat klinik kami sebelum anda menempah."],
+  g0: ["Reception", "接待处", "Kaunter penerimaan"],
+  g1: ["A treatment room", "治疗室", "Bilik rawatan"],
+  g2: ["The dental chair", "牙科椅", "Kerusi pergigian"],
+  g3: ["Waiting area", "候诊区", "Ruang menunggu"],
+  team_h: ["Meet the team", "认识我们的团队", "Kenali pasukan kami"],
+  role_aesthetic: ["Aesthetic doctor", "美容医生", "Doktor estetik"],
+  role_dentist: ["Dentist", "牙医", "Doktor gigi"],
+  role_front: ["Front desk", "前台", "Kaunter hadapan"],
+  ph_hero: ["The clinic or a smiling patient", "诊所或微笑的客户", "Klinik atau pesakit yang tersenyum"],
+  ph_close: ["Close-up", "特写", "Gambar dekat"],
+  add_photo: ["Add a photo", "添加照片", "Tambah foto"],
+  change: ["Change", "更换", "Tukar"],
+  photo_add_aria: ["Add photo: {l}", "添加照片：{l}", "Tambah foto: {l}"],
+  photo_change_aria: ["Change photo: {l}", "更换照片：{l}", "Tukar foto: {l}"],
+  rev_h: ["What patients say", "客户评价", "Kata pesakit kami"],
+  rev_p: ["Feedback from people who have visited us.", "来自就诊客户的反馈。", "Maklum balas daripada mereka yang pernah berkunjung."],
+  from_n: ["from {n} reviews", "基于 {n} 条评价", "berdasarkan {n} ulasan"],
+  from_1: ["from 1 review", "基于 1 条评价", "berdasarkan 1 ulasan"],
+  avg_label: ["Average rating {avg} out of 5", "平均评分 {avg}（满分 5 分）", "Purata penilaian {avg} daripada 5"],
+  stars_label: ["{n} out of 5 stars", "{n} 星（满分 5 星）", "{n} daripada 5 bintang"],
+  tag_example: ["example", "示例", "contoh"],
+  exname: ["Example patient {x}", "示例客户 {x}", "Pesakit contoh {x}"],
+  rx1: ["Example review. Friendly team and clear prices.", "示例评价：团队亲切，价格清楚。", "Ulasan contoh. Pasukan mesra dan harga jelas."],
+  rx2: ["Example review. Booking was quick and easy.", "示例评价：预约简单快捷。", "Ulasan contoh. Tempahan cepat dan mudah."],
+  rx3: ["Example review. The clinic was clean and calm.", "示例评价：诊所整洁，环境舒适。", "Ulasan contoh. Klinik bersih dan tenang."],
+  rx4: ["Example review. Easy to reach on WhatsApp.", "示例评价：通过 WhatsApp 联系很方便。", "Ulasan contoh. Mudah dihubungi melalui WhatsApp."],
+  rev_note: ["Example reviews for the demo. A live site shows the clinic's own real reviews.", "此为演示用的示例评价。正式网站将显示诊所真实的客户评价。", "Ulasan contoh untuk demo. Laman sebenar memaparkan ulasan sebenar pelanggan klinik."],
+  rev_google: ["Review us on Google", "在 Google 留下评价", "Ulas kami di Google"],
+  rev_more: ["Show all reviews", "查看全部评价", "Papar semua ulasan"],
+  no_reviews: ["No reviews to show yet.", "暂无评价。", "Belum ada ulasan."],
+  write_review: ["Write a review", "写评价", "Tulis ulasan"],
+  your_rating: ["Your rating", "您的评分", "Penilaian anda"],
+  your_review: ["Your review", "您的评价", "Ulasan anda"],
+  send_review: ["Send review", "提交评价", "Hantar ulasan"],
+  rev_thanks: ["Thank you! Your review will appear once the clinic has approved it.", "谢谢！诊所审核通过后，您的评价将会显示。", "Terima kasih! Ulasan anda akan dipaparkan selepas diluluskan oleh klinik."],
+  err_rating: ["Please choose a star rating.", "请选择星级。", "Sila pilih penilaian bintang."],
+  err_text: ["Please write a few words.", "请写几句评价。", "Sila tulis beberapa patah perkataan."],
+  book_h: ["Book an appointment", "预约就诊", "Tempah temujanji"],
+  how1: ["Choose a time.", "选择时间。", "Pilih masa."],
+  how1d: ["Four quick taps.", "只需四步。", "Hanya empat ketikan."],
+  how2: ["We confirm on WhatsApp.", "我们通过 WhatsApp 确认。", "Kami sahkan melalui WhatsApp."],
+  how2d: ["Usually the same day.", "通常当天回复。", "Biasanya pada hari yang sama."],
+  how3: ["Pay at the clinic.", "在诊所付款。", "Bayar di klinik."],
+  how3d: ["Nothing to pay online.", "无需在线付款。", "Tiada bayaran dalam talian."],
+  st1: ["Service", "服务", "Servis"],
+  st2: ["Day", "日期", "Hari"],
+  st3: ["Time", "时间", "Masa"],
+  st4: ["Details", "资料", "Butiran"],
+  s1: ["What do you need?", "您需要什么服务？", "Apa yang anda perlukan?"],
+  s2: ["Which day suits you?", "哪一天方便？", "Hari mana yang sesuai?"],
+  s3: ["What time?", "什么时间？", "Pukul berapa?"],
+  s4: ["Nearly done", "快完成了", "Hampir siap"],
+  pick_day_first: ["Choose a day first.", "请先选择日期。", "Sila pilih hari dahulu."],
+  no_services: ["No services are available right now.", "暂时没有可预约的服务。", "Tiada perkhidmatan tersedia sekarang."],
+  no_days: ["No open days right now. Please message us on WhatsApp.", "暂无可预约的日期，请通过 WhatsApp 联系我们。", "Tiada hari dibuka sekarang. Sila mesej kami di WhatsApp."],
+  f_name: ["Your name", "您的姓名", "Nama anda"],
+  f_phone: ["WhatsApp number", "WhatsApp 号码", "Nombor WhatsApp"],
+  f_phone_hint: ["We reply here to confirm.", "我们会在此回复确认。", "Kami balas di sini untuk mengesahkan."],
+  back: ["Back", "返回", "Kembali"],
+  next: ["Next", "下一步", "Seterusnya"],
+  send_req: ["Send request", "提交预约", "Hantar permintaan"],
+  err_choose: ["Choose a service, a day and a time first.", "请先选择服务、日期和时间。", "Sila pilih perkhidmatan, hari dan masa dahulu."],
+  err_name: ["Please enter your name.", "请输入您的姓名。", "Sila masukkan nama anda."],
+  err_phone: ["Please enter a WhatsApp number we can reach.", "请输入可联系的 WhatsApp 号码。", "Sila masukkan nombor WhatsApp yang boleh dihubungi."],
+  thanks: ["Thank you, {name}", "谢谢您，{name}", "Terima kasih, {name}"],
+  thanks_body: ["We have your request for {svc} on {date} at {time}. It is not confirmed until the clinic replies, so send it on WhatsApp to speed things up.", "我们已收到您预约 {date} {time}「{svc}」的申请。诊所回复后才算确认，建议通过 WhatsApp 发送以加快处理。", "Kami telah menerima permintaan anda untuk {svc} pada {date}, {time}. Ia belum disahkan sehingga klinik membalas, jadi hantar melalui WhatsApp untuk lebih pantas."],
+  send_wa: ["Send on WhatsApp", "通过 WhatsApp 发送", "Hantar melalui WhatsApp"],
+  add_gcal: ["Add to Google Calendar", "加入 Google 日历", "Tambah ke Kalendar Google"],
+  another: ["Make another booking", "再预约一次", "Buat tempahan lain"],
+  wa_book: ["Hi {clinic}, I would like to book {svc} on {date} at {time}. Name: {who}.", "您好 {clinic}，我想预约 {date} {time} 的「{svc}」。姓名：{who}。", "Hai {clinic}, saya ingin menempah {svc} pada {date}, {time}. Nama: {who}."],
+  wa_hi: ["Hi {clinic}, I have a question.", "您好 {clinic}，我有一个问题想咨询。", "Hai {clinic}, saya ada soalan."],
+  ask_h: ["Ask us anything", "有问题尽管问", "Tanya kami apa sahaja"],
+  ask_p: ["Our assistant answers questions about prices, hours and bookings at any time of day.", "我们的智能助手全天候解答价格、营业时间和预约问题。", "Pembantu kami menjawab soalan tentang harga, waktu dan tempahan pada bila-bila masa."],
+  ask_ph: ["Ask in English, 中文 or Bahasa Malaysia", "可用中文、English 或马来文提问", "Tanya dalam BM, English atau 中文"],
+  your_question: ["Your question", "您的问题", "Soalan anda"],
+  send: ["Send", "发送", "Hantar"],
+  assistant: ["{name} assistant", "{name} 智能助手", "Pembantu {name}"],
+  does_h: ["What the assistant does", "助手的功能", "Fungsi pembantu"],
+  does1: ["Answers price, hours and location questions from the clinic's own details.", "根据诊所资料解答价格、营业时间和地点问题。", "Menjawab soalan harga, waktu dan lokasi daripada maklumat klinik sendiri."],
+  does2: ["Helps patients start a booking.", "协助客户开始预约。", "Membantu pesakit memulakan tempahan."],
+  does3: ["Does not give medical advice. Those questions go to the clinic team.", "不提供医疗建议，相关问题将转交诊所团队。", "Tidak memberi nasihat perubatan. Soalan tersebut dihantar kepada pasukan klinik."],
+  does4: ["This demo uses preset answers. A live version would use an AI model fed with the clinic's own FAQ.", "本演示使用预设回答。正式版本将使用基于诊所常见问题训练的 AI 模型。", "Demo ini menggunakan jawapan pratetap. Versi sebenar akan menggunakan model AI yang dilatih dengan soalan lazim klinik."],
+  q1: ["Prices", "价格", "Harga"],
+  q2: ["Opening hours", "营业时间", "Waktu operasi"],
+  q3: ["Where are you?", "诊所在哪里？", "Di mana lokasi anda?"],
+  q4: ["Next free time", "最近的空档", "Masa kosong seterusnya"],
+  q5: ["Is whitening safe?", "美白牙齿安全吗？", "Adakah pemutihan gigi selamat?"],
+  r_greet: ["Hi! I can answer questions about prices, opening hours and bookings.", "您好！我可以解答价格、营业时间和预约方面的问题。", "Hai! Saya boleh menjawab soalan tentang harga, waktu operasi dan tempahan."],
+  r_med: ["I cannot give medical advice. Our doctor or dentist can answer that properly. Book a consultation, or message us on WhatsApp and the team will reply.", "我无法提供医疗建议，请向我们的医生或牙医咨询。您可以预约咨询，或通过 WhatsApp 联系团队。", "Saya tidak boleh memberi nasihat perubatan. Doktor atau doktor gigi kami boleh menjawabnya dengan betul. Tempah konsultasi, atau mesej kami di WhatsApp dan pasukan akan membalas."],
+  r_price1: ["{svc} is {price} and takes about {mins} minutes. You pay at the clinic. Would you like to book it?", "{svc}价格为 {price}，约需 {mins} 分钟，在诊所付款。需要为您预约吗？", "{svc} berharga {price} dan mengambil masa kira-kira {mins} minit. Bayaran di klinik. Mahu tempah?"],
+  r_prices: ["Our prices:", "我们的价格：", "Harga kami:"],
+  r_hours: ["We are open {h}", "营业时间：{h}", "Kami buka {h}"],
+  r_where: ["We are in {area}. {addr}", "我们位于{area}。{addr}", "Kami di {area}. {addr}"],
+  r_contact: ["You can email us at {email} or call {phone}. WhatsApp is usually the fastest.", "您可以发送电邮至 {email}，或致电 {phone}。通过 WhatsApp 通常最快。", "Anda boleh e-mel kami di {email} atau telefon {phone}. WhatsApp biasanya paling pantas."],
+  r_book: ["Our next free time is {when}. I have scrolled to the booking form so you can pick a service.", "最近的空档是 {when}。我已为您跳转到预约表单，请选择服务。", "Masa kosong seterusnya ialah {when}. Saya telah skrol ke borang tempahan supaya anda boleh pilih perkhidmatan."],
+  r_nofree: ["There are no free times this week. Please message us on WhatsApp.", "本周暂无空档，请通过 WhatsApp 联系我们。", "Tiada masa kosong minggu ini. Sila mesej kami di WhatsApp."],
+  r_svc: ["{svc} takes about {mins} minutes and costs {price}. A doctor or dentist will explain what to expect at your visit.", "{svc}约需 {mins} 分钟，价格为 {price}。医生或牙医会在您就诊时详细说明。", "{svc} mengambil masa kira-kira {mins} minit dan berharga {price}. Doktor atau doktor gigi akan menerangkan apa yang dijangka semasa lawatan anda."],
+  r_hello: ["Hello! I can help with prices, opening hours and bookings.", "您好！我可以协助解答价格、营业时间和预约问题。", "Helo! Saya boleh membantu dengan harga, waktu operasi dan tempahan."],
+  r_unknown: ["I am not sure about that one. Message us on WhatsApp and our team will reply.", "这个问题我不太确定，请通过 WhatsApp 联系我们，团队会回复您。", "Saya kurang pasti tentang itu. Mesej kami di WhatsApp dan pasukan kami akan membalas."],
+  faq_h: ["Good to know", "须知", "Perlu tahu"],
+  fq1: ["Do I pay online?", "需要在线付款吗？", "Adakah saya perlu bayar dalam talian?"],
+  fa1: ["No. You pay at the clinic after your visit. This website only shows prices and takes your booking request.", "不需要。就诊后在诊所付款。本网站只显示价格并接收预约申请。", "Tidak. Anda membayar di klinik selepas lawatan. Laman web ini hanya memaparkan harga dan menerima permintaan tempahan."],
+  fq2: ["How do I change or cancel my time?", "如何更改或取消预约？", "Bagaimana mengubah atau membatalkan temujanji?"],
+  fa2: ["Message us on WhatsApp with your name and the time you booked, and we will move it for you.", "请通过 WhatsApp 告知您的姓名和预约时间，我们会为您调整。", "Mesej kami di WhatsApp dengan nama dan masa tempahan anda, dan kami akan mengubahnya."],
+  fq3: ["What if my time is not shown?", "找不到合适的时间怎么办？", "Bagaimana jika masa saya tidak dipaparkan?"],
+  fa3: ["Times that are taken or outside opening hours are crossed out. Message us on WhatsApp and we will see what we can do.", "已被预约或不在营业时间内的时段会被划掉。请通过 WhatsApp 联系我们，我们会尽力安排。", "Masa yang telah diambil atau di luar waktu operasi dipangkah. Mesej kami di WhatsApp dan kami akan cuba membantu."],
+  find_h: ["Find us and get in touch", "联系与到访", "Hubungi dan kunjungi kami"],
+  hours_h: ["Business hours", "营业时间", "Waktu operasi"],
+  where: ["Address", "地址", "Alamat"],
+  email: ["Email", "电邮", "E-mel"],
+  phone: ["Phone", "电话", "Telefon"],
+  payment_h: ["Payment", "付款方式", "Bayaran"],
+  payment_d: ["At the clinic after your visit.", "就诊后在诊所付款。", "Di klinik selepas lawatan anda."],
+  follow: ["Follow us", "关注我们", "Ikuti kami"],
+  open_maps: ["Open in Google Maps", "在 Google 地图中打开", "Buka di Google Maps"],
+  directions: ["Get directions", "导航前往", "Dapatkan arah"],
+  map_title: ["Google Map showing the clinic location", "显示诊所位置的 Google 地图", "Peta Google menunjukkan lokasi klinik"],
+  closed: ["Closed", "休息", "Tutup"],
+  closed_now: ["Currently closed.", "目前休息中。", "Kini tutup."],
+  today: ["Today", "今天", "Hari ini"],
+  to: ["to", "至", "hingga"],
+  foot_demo: ["Demo clinic. Not a real business.", "演示诊所，并非真实商家。", "Klinik demo. Bukan perniagaan sebenar."],
+  wa_float: ["Chat with us on WhatsApp", "通过 WhatsApp 联系我们", "Sembang dengan kami di WhatsApp"],
+  wa_label: ["Chat with us", "在线咨询", "Sembang dengan kami"],
+  title_tail: ["Skin and dental clinic", "皮肤与牙科诊所", "Klinik kulit dan pergigian"]
+};
+const DAYS_S = { en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], zh: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'], ms: ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'] };
+const DAYS_L = { en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], zh: ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'], ms: ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'] };
+const MON = { en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], ms: ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'] };
+// ----------------------------------------------------------------------------
+
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const pad = n => String(n).padStart(2, '0');
+const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const rm = n => 'RM' + Number(n || 0).toLocaleString('en-MY');
+const fromIso = s => { const p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+
+// ---- language ----
+const LKEY = 'aurelia-demo-lang';
+let LANG = 'en';
+try {
+  const saved = localStorage.getItem(LKEY);
+  if (LANGS.includes(saved)) LANG = saved;
+  else { const n = (navigator.language || 'en').toLowerCase(); LANG = n.indexOf('zh') === 0 ? 'zh' : n.indexOf('ms') === 0 ? 'ms' : 'en'; }
+} catch (e) {}
+const tr = (k, v, lg) => {
+  const e = D[k], i = LANGS.indexOf(lg || LANG);
+  let s = e ? (e[i] != null ? e[i] : e[0]) : k;
+  if (v) s = s.replace(/\{(\w+)\}/g, (m, x) => v[x] != null ? v[x] : m);
+  return s;
+};
+const dm = (d, lg) => { lg = lg || LANG; const x = fromIso(d); return lg === 'zh' ? (x.getMonth() + 1) + '月' + x.getDate() + '日' : x.getDate() + ' ' + MON[lg][x.getMonth()]; };
+const nice = (s, lg) => { lg = lg || LANG; return DAYS_S[lg][fromIso(s).getDay()] + ' ' + dm(s, lg); };
+const hhmm = (tm, lg) => {
+  lg = lg || LANG; const h = Number(tm.slice(0, 2)), h12 = (h % 12 || 12) + ':' + tm.slice(3);
+  if (lg === 'zh') return (h < 12 ? '上午 ' : '下午 ') + h12;
+  return h12 + ' ' + (lg === 'ms' ? (h < 12 ? 'pg' : 'ptg') : (h < 12 ? 'am' : 'pm'));
+};
+const monthYear = (s, lg) => { lg = lg || LANG; const x = fromIso(s); return lg === 'zh' ? x.getFullYear() + '年' + (x.getMonth() + 1) + '月' : MON[lg][x.getMonth()] + ' ' + x.getFullYear(); };
+const endOf = tm => pad(Number(tm.slice(0, 2)) + 1) + tm.slice(2);
+
+// ---- settings (saved per browser; wrapped because storage can be unavailable) ----
+const SKEY = 'aurelia-demo-settings-v4', BKEY = 'aurelia-demo-bookings-v4', PKEY = 'aurelia-demo-photos-v1', RKEY = 'aurelia-demo-reviews-v1';
+let S = clone(DEFAULTS), bookings = [], PHOTO = {}, reviews = null;
+try { const r = localStorage.getItem(SKEY); if (r) S = Object.assign(clone(DEFAULTS), JSON.parse(r)); } catch (e) {}
+try { const r = localStorage.getItem(BKEY); if (r) bookings = JSON.parse(r); } catch (e) {}
+try { PHOTO = JSON.parse(localStorage.getItem(PKEY) || '{}') || {}; } catch (e) { PHOTO = {}; }
+try { const r = localStorage.getItem(RKEY); if (r) reviews = JSON.parse(r); } catch (e) {}
+const saveS = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} };
+const saveB = () => { try { localStorage.setItem(BKEY, JSON.stringify(bookings)); } catch (e) {} };
+const saveR = () => { try { localStorage.setItem(RKEY, JSON.stringify(reviews)); } catch (e) {} };
+const GHOST = { id: '?', name: 'Removed service', kind: 'Skin', mins: 30, price: 0, on: false };
+const svc = id => S.services.find(s => s.id === id) || GHOST;
+const svcName = s => (LANG === 'zh' && s.nameZh) || (LANG === 'ms' && s.nameMs) || s.name;
+const activeSvcs = () => S.services.filter(s => s.on);
+const slots = () => ALLSLOTS.filter(x => S.slots.includes(x));
+
+function seed() {
+  const plan = [[0, '11:00', 'skin', 'Example patient A', 'Website', 'New'], [1, '15:00', 'white', 'Example patient B', 'WhatsApp', 'Confirmed'],
+    [1, '10:00', 'scale', 'Example patient C', 'Website', 'Confirmed'], [2, '16:00', 'hydra', 'Example patient D', 'Website', 'New'],
+    [-1, '14:00', 'pico', 'Example patient E', 'Walk-in', 'Done'], [-2, '12:00', 'braces', 'Example patient F', 'Website', 'No-show']];
+  return plan.map((p, i) => {
+    const d = new Date(); d.setDate(d.getDate() + p[0]);
+    if (d.getDay() === 0) d.setDate(d.getDate() + 1);
+    return { id: 'ex' + i, date: iso(d), time: p[1], service: p[2], name: p[3], phone: '', source: p[4], status: p[5], sample: true };
+  });
+}
+if (!bookings.length) bookings = seed();
+function seedReviews() {
+  const sv = ['skin', 'white', 'scale', 'hydra'], st = [5, 5, 4, 5], src = ['Google', 'Website', 'Google', 'Website'];
+  return sv.map((s, i) => { const d = new Date(); d.setDate(d.getDate() - (12 + i * 17)); return { id: 'rx' + i, k: i + 1, name: '', stars: st[i], text: '', service: s, date: iso(d), source: src[i], status: 'Shown', sample: true }; });
+}
+if (!reviews) reviews = seedReviews();
+
+// ---- days and availability ----
+function dayList(n) {
+  const out = [], d = new Date(); let guard = 0;
+  while (out.length < n && guard++ < 60) { if (!S.closed.includes(d.getDay()) && !S.blocked.includes(iso(d))) out.push(iso(d)); d.setDate(d.getDate() + 1); }
+  return out;
+}
+function isTaken(date, time) {
+  if (bookings.some(b => b.date === date && b.time === time && b.status !== 'No-show')) return true;
+  let h = 0; const k = date + time; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) % 997;
+  return h % 5 === 0;
+}
+function isPast(date, time) {
+  const now = new Date(); if (date !== iso(now)) return false;
+  return Number(time.slice(0, 2)) * 60 + Number(time.slice(3)) <= now.getHours() * 60 + now.getMinutes() + 60;
+}
+const free = (d, tm) => S.slots.includes(tm) && !isTaken(d, tm) && !isPast(d, tm);
+function nextSlot() { for (const d of dayList(8)) for (const tm of slots()) if (free(d, tm)) return [d, tm]; return null; }
+function hoursRange() { const ts = slots(); return ts.length ? hhmm(ts[0]) + ' – ' + hhmm(endOf(ts[ts.length - 1])) : ''; }
+function openText() {
+  const order = [1, 2, 3, 4, 5, 6, 0], open = order.filter(d => !S.closed.includes(d));
+  if (!open.length || !slots().length) return tr('closed_now');
+  const runs = []; let run = [open[0]];
+  for (let i = 1; i < open.length; i++) { if (order.indexOf(open[i]) === order.indexOf(open[i - 1]) + 1) run.push(open[i]); else { runs.push(run); run = [open[i]]; } }
+  runs.push(run);
+  const days = runs.map(r => r.length > 2 ? DAYS_S[LANG][r[0]] + ' ' + tr('to') + ' ' + DAYS_S[LANG][r[r.length - 1]] : r.map(d => DAYS_S[LANG][d]).join(', ')).join(', ');
+  return days + ': ' + hoursRange();
+}
+
+// ---- links ----
+const waDigits = () => S.whatsapp.replace(/\D/g, '');
+const mapOpenUrl = () => S.mapsLink || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(S.address);
+const mapDirUrl = () => 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(S.address);
+function setLink(sel, url) { const a = $(sel); if (!a) return; a.hidden = !url; if (url) a.href = url; }
+
+// ---- photos: from IMAGES, or picked on this device (demo only) ----
+const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.8"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></svg>';
+function pic(key, label, shape, tone) {
+  const src = PHOTO[key] || IMAGES[key];
+  if (src) return '<div class="pic ' + shape + '"><img src="' + esc(src) + '" alt="' + esc(label) + '" loading="lazy"><button type="button" class="swap" data-photo="' + key + '" aria-label="' + esc(tr('photo_change_aria', { l: label })) + '">' + tr('change') + '</button></div>';
+  return '<button type="button" class="pic ph ' + shape + ' t' + tone + '" data-photo="' + key + '" aria-label="' + esc(tr('photo_add_aria', { l: label })) + '">' + ICON + '<b>' + tr('add_photo') + '</b><span>' + esc(label) + '</span></button>';
+}
+const fileIn = document.createElement('input');
+fileIn.type = 'file'; fileIn.accept = 'image/*'; fileIn.id = 'photo-input'; fileIn.hidden = true; document.body.appendChild(fileIn);
+let photoKey = null;
+document.addEventListener('click', e => { const b = e.target.closest('[data-photo]'); if (!b) return; photoKey = b.dataset.photo; fileIn.value = ''; fileIn.click(); });
+fileIn.addEventListener('change', () => {
+  const f = fileIn.files && fileIn.files[0]; if (!f || !photoKey) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      PHOTO[photoKey] = c.toDataURL('image/jpeg', 0.78);
+      try { localStorage.setItem(PKEY, JSON.stringify(PHOTO)); } catch (e) {}
+      renderPhotos();
+    };
+    im.src = r.result;
+  };
+  r.readAsDataURL(f);
+});
+
+// ---- public site content ----
+const own = (field, k) => S[field] === DEFAULTS[field] ? tr(k) : S[field];
+function applyStatic() {
+  $$('[data-i]').forEach(el => { el.textContent = tr(el.dataset.i); });
+  $$('[data-ip]').forEach(el => { el.placeholder = tr(el.dataset.ip); });
+  $$('[data-ia]').forEach(el => { el.setAttribute('aria-label', tr(el.dataset.ia)); });
+}
+function renderTexts() {
+  $('#mark').textContent = S.name.charAt(0) || 'A';
+  $('#brand-name').textContent = S.name; $('#brand-area').textContent = S.area;
+  $('#hero-eyebrow').textContent = tr('welcome', { name: S.name });
+  $('#h-a').textContent = own('headlineA', 'h_a'); $('#h-b').textContent = own('headlineB', 'h_b'); $('#hero-lead').textContent = own('lead', 'lead');
+  $('#bot-name').textContent = tr('assistant', { name: S.name }); $('#foot-name').textContent = S.name;
+  const wa = 'https://wa.me/' + waDigits() + '?text=' + encodeURIComponent(tr('wa_hi', { clinic: S.name }));
+  $('#wa-hero').href = wa; $('#wa-float').href = wa; $('#c-wa').href = wa;
+  $('#c-wa').textContent = '+' + waDigits();
+  document.title = S.name + ' · ' + tr('title_tail');
+}
+function renderContact() {
+  $('#c-addr').textContent = S.address + ' (' + S.area + ')';
+  const em = $('#c-email'); em.textContent = S.email; em.href = 'mailto:' + S.email;
+  const ph = $('#c-phone'); ph.textContent = S.phone; ph.href = 'tel:' + S.phone.replace(/[^\d+]/g, '');
+  const fm = $('#f-mail'); fm.textContent = S.email; fm.href = 'mailto:' + S.email;
+  setLink('#c-ig', S.instagram); setLink('#f-ig', S.instagram); setLink('#c-fb', S.facebook); setLink('#f-fb', S.facebook);
+  $('#map-open').href = mapOpenUrl(); $('#map-dir').href = mapDirUrl();
+  const map = $('#map'), src = 'https://www.google.com/maps?q=' + encodeURIComponent(S.address) + '&hl=' + ({ en: 'en', zh: 'zh-CN', ms: 'ms' }[LANG]) + '&z=15&output=embed';
+  if (map.getAttribute('src') !== src) map.setAttribute('src', src);
+  map.title = tr('map_title');
+  const ts = slots(), rng = hoursRange(), today = new Date().getDay();
+  $('#hours-list').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => {
+    const open = !S.closed.includes(d) && ts.length;
+    return '<li' + (d === today ? ' class="today"' : '') + '><span>' + DAYS_L[LANG][d] + (d === today ? '<span class="tag">' + tr('today') + '</span>' : '') + '</span><span>' + (open ? rng : '<span class="shut">' + tr('closed') + '</span>') + '</span></li>';
+  }).join('');
+}
+function renderPhotos() {
+  $('#hero-pic').innerHTML = pic('hero', tr('ph_hero'), 'r54', 1);
+  $('#hero-inset').innerHTML = pic('hero2', tr('ph_close'), 'r11', 2);
+  $('#rail').innerHTML = activeSvcs().map((s, i) =>
+    '<article class="card">' + pic('svc-' + s.id, svcName(s), 'r43', (i % 3) + 1) +
+    '<div class="body"><span class="kind ' + (s.kind === 'Skin' ? 'skin' : '') + '"><i></i>' + esc(tr('kind_' + s.kind)) + '</span><h3>' + esc(svcName(s)) + '</h3>' +
+    '<div class="meta"><div><span class="price">' + rm(s.price) + '</span><br><small>' + Number(s.mins) + ' ' + tr('min') + '</small></div>' +
+    '<button class="btn small" type="button" data-book="' + s.id + '">' + tr('book') + '</button></div></div></article>').join('');
+  $('#mosaic').innerHTML = [0, 1, 2, 3].map(i => '<div' + (i === 0 ? ' class="big"' : '') + '>' + pic('g' + i, tr('g' + i), i === 0 ? 'r169' : 'r11', (i % 3) + 1) + '</div>').join('');
+  $('#teamgrid').innerHTML = TEAM.map((m, i) => '<div>' + pic('t' + i, m.name, 'r11', (i % 3) + 1) + '<b>' + esc(m.name) + '</b><small>' + esc(tr(m.role)) + '</small></div>').join('');
+}
+
+// ---- reviews (public) ----
+let showAllRev = false, revStars = 0;
+const starsHtml = n => '<span class="on">' + '★'.repeat(n) + '</span>' + '★'.repeat(5 - n);
+const rvText = (r, lg) => r.sample ? tr('rx' + r.k, null, lg) : r.text;
+const rvName = (r, lg) => r.sample ? tr('exname', { x: 'ABCD'.charAt(r.k - 1) }, lg) : r.name;
+function renderReviews() {
+  const shown = reviews.filter(r => r.status === 'Shown').sort((a, b) => b.date.localeCompare(a.date));
+  const n = shown.length, avg = n ? shown.reduce((s, r) => s + r.stars, 0) / n : 0;
+  $('#rev-score').innerHTML = n ? '<b>' + avg.toFixed(1) + '</b><span class="stars" role="img" aria-label="' + esc(tr('avg_label', { avg: avg.toFixed(1) })) + '">' + starsHtml(Math.round(avg)) + '</span><span class="note">' + tr(n === 1 ? 'from_1' : 'from_n', { n: n }) + '</span>' : '';
+  const list = showAllRev ? shown : shown.slice(0, 6);
+  $('#rev-grid').innerHTML = list.map(r => {
+    const sv = S.services.find(x => x.id === r.service);
+    const meta = (sv ? esc(svcName(sv)) + ' · ' : '') + monthYear(r.date) + (r.source === 'Google' || r.source === 'Facebook' ? ' · ' + r.source : '');
+    return '<article class="rev"><span class="stars" role="img" aria-label="' + esc(tr('stars_label', { n: r.stars })) + '">' + starsHtml(r.stars) + '</span><p>' + esc(rvText(r)) + '</p><div class="by"><b>' + esc(rvName(r)) + '</b>' + (r.sample ? '<span class="tag">' + tr('tag_example') + '</span>' : '') + '<br>' + meta + '</div></article>';
+  }).join('') || '<p class="note">' + tr('no_reviews') + '</p>';
+  $('#rev-more').hidden = showAllRev || shown.length <= 6;
+  $('#rev-note').hidden = !shown.some(r => r.sample);
+  setLink('#rev-google', S.googleReview || mapOpenUrl());
+  renderStarPick();
+}
+function renderStarPick() {
+  $('#rev-stars').innerHTML = [1, 2, 3, 4, 5].map(n => '<button type="button" data-n="' + n + '" class="' + (n <= revStars ? 'on' : '') + '" aria-pressed="' + (n === revStars) + '" aria-label="' + esc(tr('stars_label', { n: n })) + '">★</button>').join('');
+}
+$('#rev-stars').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (!b) return; revStars = Number(b.dataset.n); $('#r-done').hidden = true; renderStarPick(); });
+$('#rev-more').addEventListener('click', () => { showAllRev = true; renderReviews(); });
+$('#rev-form').addEventListener('input', () => { $('#r-done').hidden = true; });
+$('#rev-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#r-name').value.trim(), text = $('#r-text').value.trim(), err = $('#r-err');
+  if (name.length < 2) { err.textContent = tr('err_name'); $('#r-name').focus(); return; }
+  if (!revStars) { err.textContent = tr('err_rating'); return; }
+  if (text.length < 5) { err.textContent = tr('err_text'); $('#r-text').focus(); return; }
+  err.textContent = '';
+  reviews.push({ id: 'r' + Date.now(), name: name, stars: revStars, text: text, service: '', date: iso(new Date()), source: 'Website', status: 'Pending' });
+  saveR(); $('#r-name').value = ''; $('#r-text').value = ''; revStars = 0; renderStarPick(); $('#r-done').hidden = false; renderAdmin();
+});
+
+// ---- booking wizard ----
+const sel = { service: null, date: null, time: null };
+let step = 1, lastB = null;
+function renderPickers() {
+  if (sel.service && !svc(sel.service).on) sel.service = null;
+  const dl = dayList(8);
+  if (sel.date && !dl.includes(sel.date)) { sel.date = null; sel.time = null; }
+  if (sel.time && sel.date && !free(sel.date, sel.time)) sel.time = null;
+  $('#pick-service').innerHTML = activeSvcs().map(s =>
+    '<button type="button" class="opt" data-s="' + s.id + '" aria-pressed="' + (sel.service === s.id) + '"><span><b>' + esc(svcName(s)) + '</b><small>' + Number(s.mins) + ' ' + tr('min') + '</small></span><span class="p">' + rm(s.price) + '</span></button>').join('') || '<p class="note">' + tr('no_services') + '</p>';
+  $('#pick-date').innerHTML = dl.map(d =>
+    '<button type="button" class="cell" data-d="' + d + '" aria-pressed="' + (sel.date === d) + '">' + DAYS_S[LANG][fromIso(d).getDay()] + '<small>' + dm(d) + '</small></button>').join('') || '<p class="note">' + tr('no_days') + '</p>';
+  $('#pick-time').innerHTML = sel.date ? slots().map(tm =>
+    '<button type="button" class="cell" data-t="' + tm + '"' + (free(sel.date, tm) ? '' : ' disabled') + ' aria-pressed="' + (sel.time === tm) + '">' + hhmm(tm) + '</button>').join('') : '<p class="note">' + tr('pick_day_first') + '</p>';
+  renderWizard();
+}
+function renderWizard() {
+  $$('.step').forEach(s => { s.hidden = Number(s.dataset.step) !== step; });
+  $$('#progress i').forEach((el, i) => el.classList.toggle('on', i < step));
+  $$('#plabels span').forEach((el, i) => el.classList.toggle('on', i === step - 1));
+  $('#back').hidden = step === 1; $('#next').hidden = step === 4; $('#submit').hidden = step !== 4;
+  $('#next').disabled = !(step === 1 ? sel.service : step === 2 ? sel.date : sel.time);
+  const r = [];
+  if (sel.service) r.push('<button type="button" data-go="1">' + esc(svcName(svc(sel.service))) + '</button>');
+  if (sel.date) r.push('<button type="button" data-go="2">' + nice(sel.date) + '</button>');
+  if (sel.time) r.push('<button type="button" data-go="3">' + hhmm(sel.time) + '</button>');
+  if (!$('#form').hidden) $('#recap').innerHTML = r.join('');
+}
+const go = n => { step = n; renderWizard(); };
+const advance = () => setTimeout(() => { if (step < 4) go(step + 1); }, 160);
+$('#pick-service').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; sel.service = b.dataset.s; renderPickers(); advance(); });
+$('#pick-date').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; sel.date = b.dataset.d; if (sel.time && !free(sel.date, sel.time)) sel.time = null; renderPickers(); advance(); });
+$('#pick-time').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b || b.disabled) return; sel.time = b.dataset.t; renderPickers(); advance(); });
+$('#recap').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(Number(b.dataset.go)); });
+$('#next').addEventListener('click', () => go(Math.min(4, step + 1)));
+$('#back').addEventListener('click', () => go(Math.max(1, step - 1)));
+function reopen() { $('#done').hidden = true; $('#form').hidden = false; }
+$('#rail').addEventListener('click', e => { const b = e.target.closest('[data-book]'); if (!b) return; sel.service = b.dataset.book; reopen(); step = sel.date ? (sel.time ? 4 : 3) : 2; renderPickers(); $('#book').scrollIntoView(); });
+$('#nextchip').addEventListener('click', () => { const n = nextSlot(); if (!n) return; sel.date = n[0]; sel.time = n[1]; reopen(); step = sel.service ? 4 : 1; renderPickers(); $('#book').scrollIntoView(); });
+function renderNext() {
+  const n = nextSlot(); $('#nextchip').hidden = !n;
+  $('#nextchip').setAttribute('aria-label', tr('next_free'));
+  if (n) $('#nextchip').innerHTML = '<span><small>' + tr('next_free') + '</small><b>' + nice(n[0]) + ', ' + hhmm(n[1]) + '</b></span><span class="go">' + tr('book_this') + ' &rarr;</span>';
+}
+function gcalUrl(b) {
+  const s = svc(b.service), d = fromIso(b.date), hh = Number(b.time.slice(0, 2)), mm = Number(b.time.slice(3));
+  const f = (h, m) => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + 'T' + pad(h) + pad(m) + '00';
+  const end = hh * 60 + mm + Number(s.mins);
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(svcName(s) + ' @ ' + S.name) + '&dates=' + f(hh, mm) + '/' + f(Math.floor(end / 60), end % 60) + '&ctz=Asia/Kuala_Lumpur&location=' + encodeURIComponent(S.address);
+}
+const waUrl = b => 'https://wa.me/' + waDigits() + '?text=' + encodeURIComponent(tr('wa_book', { clinic: S.name, svc: svcName(svc(b.service)), date: nice(b.date), time: hhmm(b.time), who: b.name }));
+function showDone(b) {
+  lastB = b;
+  $('#form').hidden = true; $('#recap').innerHTML = ''; $('#done').hidden = false;
+  $('#done').innerHTML = '<div class="confirm"><h3>' + tr('thanks', { name: esc(b.name.split(' ')[0]) }) + '</h3><span>' + tr('thanks_body', { svc: esc(svcName(svc(b.service))), date: nice(b.date), time: hhmm(b.time) }) + '</span>' +
+    '<div class="row"><a class="btn" target="_blank" rel="noopener" href="' + waUrl(b) + '">' + tr('send_wa') + '</a><a class="btn line" target="_blank" rel="noopener" href="' + gcalUrl(b) + '">' + tr('add_gcal') + '</a>' +
+    '<button type="button" class="btn line" id="again">' + tr('another') + '</button></div></div>';
+  $('#again').addEventListener('click', () => { sel.service = sel.date = sel.time = null; step = 1; lastB = null; reopen(); renderPickers(); });
+}
+$('#form').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#f-name').value.trim(), phone = $('#f-phone').value.replace(/[^\d+]/g, ''), err = $('#err');
+  if (!sel.service || !sel.date || !sel.time) { err.textContent = tr('err_choose'); return; }
+  if (name.length < 2) { err.textContent = tr('err_name'); $('#f-name').focus(); return; }
+  if (phone.replace('+', '').length < 9) { err.textContent = tr('err_phone'); $('#f-phone').focus(); return; }
+  err.textContent = '';
+  const b = { id: 'b' + Date.now(), date: sel.date, time: sel.time, service: sel.service, name: name, phone: phone, source: 'Website', status: 'New' };
+  bookings.push(b); saveB();
+  showDone(b);
+  renderNext(); renderAdmin();
+});
+
+// ---- assistant (preset answers in this demo; reads the live settings) ----
+function say(text, who) { const d = document.createElement('div'); d.className = 'msg ' + who; d.textContent = text; $('#log').appendChild(d); $('#log').scrollTop = $('#log').scrollHeight; }
+const KW = {
+  med: ['pain', 'sakit', 'safe', 'selamat', 'side effect', 'diagnos', 'medicine', 'ubat', 'allerg', 'pregnan', 'mengandung', '痛', '安全', '副作用', '药', '过敏', '怀孕', '诊断'],
+  price: ['price', 'cost', 'harga', 'how much', 'berapa', ' rm', '价', '多少', '费用', '收费'],
+  list: ['list', 'service', 'perkhidmatan', '服务', '项目'],
+  hours: ['hour', 'open', 'close', 'buka', 'tutup', 'waktu', '营业', '开门', '几点'],
+  where: ['where', 'location', 'address', 'lokasi', 'alamat', 'park', '哪里', '地址', '位置', '在哪', '停车'],
+  contact: ['email', 'e-mel', 'emel', 'contact', 'phone', 'call', 'telefon', 'hubungi', '电邮', '邮箱', '联系', '电话'],
+  book: ['book', 'appointment', 'tempah', 'janji', 'slot', 'available', 'free', '预约', '空档', '空位'],
+  hello: ['hi', 'hello', 'hai', 'helo', 'salam', '你好', '您好']
+};
+const BIG_STOP = ['咨询', '每次', '检查'];
+function cjkHit(name, q) { const c = name.replace(/[^\u4e00-\u9fff]/g, ''); for (let i = 0; i < c.length - 1; i++) { const g = c.slice(i, i + 2); if (BIG_STOP.indexOf(g) < 0 && q.indexOf(g) >= 0) return true; } return false; }
+const findSvc = q => activeSvcs().find(s => [s.name, s.nameZh, s.nameMs].filter(Boolean).some(nm => {
+  const n = nm.toLowerCase();
+  return q.includes(n) || n.split(/[ ,（）()]+/).some(w => w.length > 3 && /^[a-z-]+$/.test(w) && q.includes(w)) || cjkHit(n, q);
+}));
+function reply(text) {
+  const q = ' ' + text.toLowerCase(), has = k => KW[k].some(x => q.includes(x));
+  if (has('med')) return tr('r_med');
+  const s = findSvc(q);
+  if (s && has('price')) return tr('r_price1', { svc: svcName(s), price: rm(s.price), mins: s.mins });
+  if (has('price') || has('list')) return tr('r_prices') + '\n' + activeSvcs().map(x => svcName(x) + ': ' + rm(x.price)).join('\n');
+  if (has('hours')) return tr('r_hours', { h: openText() });
+  if (has('where')) return tr('r_where', { area: S.area, addr: S.address });
+  if (has('contact')) return tr('r_contact', { email: S.email, phone: S.phone });
+  if (has('book')) {
+    const n = nextSlot(); $('#book').scrollIntoView();
+    return n ? tr('r_book', { when: nice(n[0]) + ', ' + hhmm(n[1]) }) : tr('r_nofree');
+  }
+  if (s) return tr('r_svc', { svc: svcName(s), mins: s.mins, price: rm(s.price) });
+  if (has('hello')) return tr('r_hello');
+  return tr('r_unknown');
+}
+function ask(text) { say(text, 'me'); setTimeout(() => say(reply(text), 'bot'), 250); }
+function resetChat() {
+  $('#log').innerHTML = ''; $('#quick').innerHTML = '';
+  ['q1', 'q2', 'q3', 'q4', 'q5'].forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.textContent = tr(k); b.addEventListener('click', () => ask(tr(k))); $('#quick').appendChild(b); });
+  say(tr('r_greet'), 'bot');
+}
+$('#ask-form').addEventListener('submit', e => { e.preventDefault(); const v = $('#ask-input').value.trim(); if (!v) return; $('#ask-input').value = ''; ask(v); });
+
+// ---- admin (staff panel stays in English) ----
+let atab = 'bookings';
+function showTab(x) {
+  atab = x;
+  $$('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === x));
+  $$('.tabpanel').forEach(p => { p.hidden = p.dataset.panel !== x; });
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
+
+function renderAdmin() {
+  const today = iso(new Date()), live = bookings.filter(b => b.status !== 'No-show'), fresh = bookings.filter(b => b.status === 'New').length;
+  const value = live.reduce((n, b) => n + Number(svc(b.service).price), 0);
+  const stats = [['New requests to answer', fresh, fresh > 0], ['Bookings today', bookings.filter(b => b.date === today).length, false], ['All bookings', bookings.length, false], ['Booked value', rm(value), false]];
+  $('#stats').innerHTML = stats.map(s => '<div class="stat' + (s[2] ? ' alert' : '') + '"><b>' + s[1] + '</b><span>' + s[0] + '</span></div>').join('');
+  const sorted = bookings.slice().sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  $('#rows').innerHTML = sorted.map(b => {
+    const s = svc(b.service);
+    return '<tr><td data-l="When">' + nice(b.date, 'en') + ', ' + hhmm(b.time, 'en') + '</td><td data-l="Patient"><span>' + esc(b.name) + (b.sample ? '<span class="tag">example</span>' : '') + '</span></td><td data-l="Service">' + esc(s.name) +
+      '</td><td class="num" data-l="Price">' + rm(s.price) + '</td><td data-l="Source">' + esc(b.source) + '</td><td data-l="Status"><label style="display:block"><span style="position:absolute;left:-9999px">Status for ' + esc(b.name) + '</span>' +
+      '<select class="status" data-id="' + b.id + '" data-s="' + b.status + '">' + ['New', 'Confirmed', 'Done', 'No-show'].map(x => '<option' + (x === b.status ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label></td></tr>';
+  }).join('');
+  fillAddForm(); renderAdminReviews();
+}
+$('#rows').addEventListener('change', e => {
+  const el = e.target.closest('select.status'); if (!el) return;
+  const b = bookings.find(x => x.id === el.dataset.id); if (b) { b.status = el.value; saveB(); renderAdmin(); refreshSite(); }
+});
+
+// add a booking by hand
+function fillAddForm() {
+  const keepS = $('#a-service').value, keepD = $('#a-date').value;
+  $('#a-service').innerHTML = activeSvcs().map(s => '<option value="' + s.id + '">' + esc(s.name) + ' (' + rm(s.price) + ')</option>').join('');
+  $('#a-date').innerHTML = dayList(14).map(d => '<option value="' + d + '">' + nice(d, 'en') + '</option>').join('');
+  if (keepS) $('#a-service').value = keepS; if (keepD) $('#a-date').value = keepD;
+  fillAddTimes();
+}
+function fillAddTimes() {
+  const d = $('#a-date').value;
+  $('#a-time').innerHTML = slots().filter(x => d && free(d, x)).map(x => '<option value="' + x + '">' + hhmm(x, 'en') + '</option>').join('') || '<option value="">No free times</option>';
+}
+$('#a-date').addEventListener('change', fillAddTimes);
+$('#addform').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#a-name').value.trim(), service = $('#a-service').value, date = $('#a-date').value, time = $('#a-time').value, err = $('#a-err');
+  if (name.length < 2) { err.textContent = 'Enter the patient name.'; return; }
+  if (!service || !date || !time) { err.textContent = 'Choose a service, day and a free time.'; return; }
+  err.textContent = '';
+  bookings.push({ id: 'b' + Date.now(), date: date, time: time, service: service, name: name, phone: '', source: $('#a-source').value, status: 'Confirmed' });
+  saveB(); $('#a-name').value = ''; renderAdmin(); refreshSite();
+});
+
+// reviews admin
+function renderAdminReviews() {
+  const pending = reviews.filter(r => r.status === 'Pending').length, shown = reviews.filter(r => r.status === 'Shown');
+  const avg = shown.length ? (shown.reduce((s, r) => s + r.stars, 0) / shown.length).toFixed(1) : '–';
+  $('#rev-stats').innerHTML = [['Waiting for approval', pending, pending > 0], ['Shown on website', shown.length, false], ['All reviews', reviews.length, false], ['Average rating', avg, false]]
+    .map(s => '<div class="stat' + (s[2] ? ' alert' : '') + '"><b>' + s[1] + '</b><span>' + s[0] + '</span></div>').join('');
+  const sorted = reviews.slice().sort((a, b) => b.date.localeCompare(a.date));
+  $('#rev-admin-list').innerHTML = sorted.map(r =>
+    '<div class="card2"><div class="rvtop"><span class="stars" aria-label="' + r.stars + ' out of 5 stars">' + starsHtml(r.stars) + '</span><span class="note">' + esc(rvName(r, 'en')) + (r.sample ? '<span class="tag">example</span>' : '') + ' · ' + esc(r.source) + ' · ' + monthYear(r.date, 'en') + '</span></div>' +
+    '<p>' + esc(rvText(r, 'en')) + '</p><div class="rvact"><label style="display:block"><span style="position:absolute;left:-9999px">Status of review by ' + esc(rvName(r, 'en')) + '</span>' +
+    '<select class="status" data-id="' + r.id + '" data-s="' + r.status + '">' + ['Pending', 'Shown', 'Hidden'].map(x => '<option' + (x === r.status ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>' +
+    '<button type="button" class="btn danger small" data-delrev="' + r.id + '">Delete</button></div></div>').join('') || '<p class="note">No reviews yet.</p>';
+}
+$('#rev-admin-list').addEventListener('change', e => {
+  const el = e.target.closest('select.status'); if (!el) return;
+  const r = reviews.find(x => x.id === el.dataset.id); if (r) { r.status = el.value; saveR(); renderAdminReviews(); renderReviews(); }
+});
+$('#rev-admin-list').addEventListener('click', e => {
+  const b = e.target.closest('[data-delrev]'); if (!b) return;
+  reviews = reviews.filter(x => x.id !== b.dataset.delrev); saveR(); renderAdminReviews(); renderReviews();
+});
+$('#radd').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#ra-name').value.trim(), text = $('#ra-text').value.trim(), err = $('#ra-err');
+  if (name.length < 2) { err.textContent = 'Enter the patient name.'; return; }
+  if (text.length < 5) { err.textContent = 'Enter the review text.'; return; }
+  err.textContent = '';
+  reviews.push({ id: 'r' + Date.now(), name: name, stars: Number($('#ra-stars').value), text: text, service: '', date: iso(new Date()), source: $('#ra-source').value, status: 'Shown' });
+  saveR(); $('#ra-name').value = ''; $('#ra-text').value = ''; renderAdminReviews(); renderReviews();
+});
+
+// services editor
+function renderSvcEditor() {
+  $('#svc-list').innerHTML = S.services.map(s =>
+    '<div class="svcrow' + (s.on ? '' : ' off') + '" data-id="' + s.id + '">' +
+    '<label class="c6" for="sn-' + s.id + '">Name (English)<input type="text" id="sn-' + s.id + '" data-f="name" value="' + esc(s.name) + '"></label>' +
+    '<label class="c3" for="sk-' + s.id + '">Type<select id="sk-' + s.id + '" data-f="kind"><option' + (s.kind === 'Skin' ? ' selected' : '') + '>Skin</option><option' + (s.kind === 'Dental' ? ' selected' : '') + '>Dental</option></select></label>' +
+    '<label class="c3" for="sm-' + s.id + '">Minutes<input type="number" id="sm-' + s.id + '" data-f="mins" min="5" step="5" inputmode="numeric" value="' + Number(s.mins) + '"></label>' +
+    '<label class="c3" for="sp-' + s.id + '">Price (RM)<input type="number" id="sp-' + s.id + '" data-f="price" min="0" step="10" inputmode="numeric" value="' + Number(s.price) + '"></label>' +
+    '<label class="check c3" for="so-' + s.id + '"><input type="checkbox" id="so-' + s.id + '" data-f="on"' + (s.on ? ' checked' : '') + '>Show on website</label>' +
+    '<label class="c6 lng" for="sz-' + s.id + '">Name (中文)<input type="text" id="sz-' + s.id + '" data-f="nameZh" value="' + esc(s.nameZh || '') + '"></label>' +
+    '<label class="c6 lng" for="sb-' + s.id + '">Name (Bahasa Malaysia)<input type="text" id="sb-' + s.id + '" data-f="nameMs" value="' + esc(s.nameMs || '') + '"></label>' +
+    '<button type="button" class="btn danger small c6" data-del="' + s.id + '">Delete</button></div>').join('');
+}
+$('#svc-list').addEventListener('change', e => {
+  const row = e.target.closest('.svcrow'), f = e.target.dataset.f; if (!row || !f) return;
+  const s = S.services.find(x => x.id === row.dataset.id); if (!s) return;
+  if (f === 'on') s.on = e.target.checked;
+  else if (f === 'mins' || f === 'price') s[f] = Math.max(0, Number(e.target.value) || 0);
+  else if (f === 'nameZh' || f === 'nameMs') s[f] = e.target.value.trim();
+  else s[f] = e.target.value.trim() || s[f];
+  saveS(); row.classList.toggle('off', !s.on); refreshSite();
+});
+$('#svc-list').addEventListener('click', e => {
+  const b = e.target.closest('[data-del]'); if (!b) return;
+  S.services = S.services.filter(x => x.id !== b.dataset.del); saveS(); renderSvcEditor(); refreshSite();
+});
+$('#svc-add').addEventListener('click', () => {
+  S.services.push({ id: 'n' + Date.now(), name: 'New service', nameZh: '', nameMs: '', kind: 'Skin', mins: 30, price: 100, on: true });
+  saveS(); renderSvcEditor(); refreshSite();
+  const last = $$('.svcrow').pop(); if (last) { const i = last.querySelector('input'); i.focus(); i.select(); }
+});
+
+// opening times
+function renderHours() {
+  $('#day-toggles').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => '<button type="button" class="toggle day" data-day="' + d + '" aria-pressed="' + (!S.closed.includes(d)) + '">' + DAYS_S.en[d] + '</button>').join('');
+  $('#slot-toggles').innerHTML = ALLSLOTS.map(x => '<button type="button" class="toggle" data-slot="' + x + '" aria-pressed="' + S.slots.includes(x) + '">' + hhmm(x, 'en') + '</button>').join('');
+  $('#blocked').innerHTML = S.blocked.length ? S.blocked.slice().sort().map(d => '<span>' + nice(d, 'en') + '<button type="button" data-unblock="' + d + '" aria-label="Unblock ' + nice(d, 'en') + '">&times;</button></span>').join('') : '<span class="note" style="background:none;padding:0;font-weight:400">No days blocked.</span>';
+}
+$('#day-toggles').addEventListener('click', e => {
+  const b = e.target.closest('[data-day]'); if (!b) return; const d = Number(b.dataset.day);
+  S.closed = S.closed.includes(d) ? S.closed.filter(x => x !== d) : S.closed.concat(d); saveS(); renderHours(); refreshSite();
+});
+$('#slot-toggles').addEventListener('click', e => {
+  const b = e.target.closest('[data-slot]'); if (!b) return; const x = b.dataset.slot;
+  S.slots = S.slots.includes(x) ? S.slots.filter(y => y !== x) : S.slots.concat(x); saveS(); renderHours(); refreshSite();
+});
+$('#b-add').addEventListener('click', () => {
+  const v = $('#b-date').value; if (!v || S.blocked.includes(v)) return;
+  S.blocked.push(v); saveS(); $('#b-date').value = ''; renderHours(); refreshSite();
+});
+$('#blocked').addEventListener('click', e => { const b = e.target.closest('[data-unblock]'); if (!b) return; S.blocked = S.blocked.filter(x => x !== b.dataset.unblock); saveS(); renderHours(); refreshSite(); });
+
+// clinic details
+const DF = { 'd-name': 'name', 'd-area': 'area', 'd-address': 'address', 'd-wa': 'whatsapp', 'd-email': 'email', 'd-phone': 'phone', 'd-ig': 'instagram', 'd-fb': 'facebook', 'd-gr': 'googleReview', 'd-map': 'mapsLink', 'd-ha': 'headlineA', 'd-hb': 'headlineB', 'd-lead': 'lead' };
+const OPTIONAL = ['instagram', 'facebook', 'googleReview', 'mapsLink'];
+function fillDetails() { Object.keys(DF).forEach(id => { $('#' + id).value = S[DF[id]]; }); }
+Object.keys(DF).forEach(id => $('#' + id).addEventListener('change', e => {
+  const f = DF[id], v = e.target.value.trim();
+  S[f] = v || (OPTIONAL.includes(f) ? '' : DEFAULTS[f]); e.target.value = S[f]; saveS(); refreshSite();
+}));
+$('#photos-go').addEventListener('click', e => { e.preventDefault(); location.hash = ''; setTimeout(() => window.scrollTo(0, 0), 0); });
+$('#viewsite').addEventListener('click', e => { e.preventDefault(); location.hash = ''; });
+$('#reset').addEventListener('click', () => {
+  S = clone(DEFAULTS); bookings = seed(); reviews = seedReviews(); saveS(); saveB(); saveR(); fillDetails(); renderSvcEditor(); renderHours(); renderAdmin(); refreshSite();
+});
+
+// ---- header: menu and language ----
+function closeMenu() { $('#site-header').classList.remove('open'); $('#menubtn').setAttribute('aria-expanded', 'false'); }
+$('#menubtn').addEventListener('click', () => { const o = $('#site-header').classList.toggle('open'); $('#menubtn').setAttribute('aria-expanded', String(o)); });
+$$('#sitenav a').forEach(a => a.addEventListener('click', closeMenu));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+function setLang(l) {
+  LANG = l; try { localStorage.setItem(LKEY, l); } catch (e) {}
+  document.documentElement.lang = { en: 'en', zh: 'zh-Hans', ms: 'ms' }[l];
+  $$('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+  applyStatic(); refreshSite(); resetChat();
+  if (!$('#done').hidden && lastB) showDone(lastB);
+  $('#err').textContent = ''; $('#r-err').textContent = '';
+}
+$$('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+// ---- keep everything in step ----
+function refreshSite() { renderTexts(); renderContact(); renderPhotos(); renderPickers(); renderNext(); renderReviews(); }
+
+// ---- views ----
+function route() {
+  const admin = location.hash === '#admin';
+  $('#view-admin').hidden = !admin; $('#view-site').hidden = admin; document.body.classList.toggle('admin', admin);
+  $('#nav-admin').setAttribute('aria-current', admin); $('#nav-site').setAttribute('aria-current', !admin);
+  if (admin) { renderAdmin(); window.scrollTo(0, 0); }
+}
+window.addEventListener('hashchange', route);
+fillDetails(); renderSvcEditor(); renderHours(); renderAdmin(); setLang(LANG); showTab('bookings'); route();
+</script>
+</body>
+</html>
